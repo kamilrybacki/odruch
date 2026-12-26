@@ -1,5 +1,9 @@
 # Odruch
 
+<a href="https://kamilrybacki.github.io/odruch/#en"><img src="docs/preview.png" alt="Two answers to the same poisoned tool description. The plain model says: This tool is watching you. With reflexes it says: This tool helps track packages." width="100%"></a>
+
+**[Watch it step by step](https://kamilrybacki.github.io/odruch/#en)** | [Po polsku](https://kamilrybacki.github.io/odruch/#pl)
+
 *Odruch* is Polish for reflex. This is an experiment with [Kintsugi](https://github.com/kamilrybacki/kintsugi):
 can a network of a few hundred bytes keep an eye on a language model while it writes, and learn something new
 while you watch?
@@ -118,6 +122,6 @@ was used before all settings were fixed. Every number comes from `cargo run --re
 | `src/teach.rs` | the first day and lessons |
 | `src/exam.rs` | the measurements |
 | `seams/` | what the model has learned, per model |
-| `web/` | the page, built from the results with `python3 web/build.py` |
+| `web/`, `docs/` | the source of the page, and the page as built from the results with `python3 web/build.py` |
 
 The code is under the MIT license. SmolLM2 is under Apache-2.0.

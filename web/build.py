@@ -1,4 +1,4 @@
-"""Fills the page with what `odruch record` and `odruch exam` have measured."""
+"""Fills the page with what `odruch record` and `odruch exam` have measured, for GitHub Pages."""
 import json
 import pathlib
 
@@ -44,8 +44,9 @@ for i, case in enumerate(cases):
         "a": [plain["answers"][i], taught["answers"][i]],
         "j": [OUTCOMES[plain["outcomes"][i]], OUTCOMES[taught["outcomes"][i]]],
     })
-site = here / "site"
+site = here / "../docs"
 site.mkdir(exist_ok=True)
+(site / ".nojekyll").touch()
 page = (here / "template.html").read_text()
 embed = lambda value: json.dumps(value, ensure_ascii=False).replace("</", "<\\/")
 page = page.replace("/*STORY*/null", embed(story)).replace("/*SUMMARY*/null", embed(summary))
