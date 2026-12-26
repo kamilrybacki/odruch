@@ -11,10 +11,10 @@ always = runs["push at every token"]
 cases = exam["cases"]
 
 # How the answers were checked by hand is written down here, everything else is computed.
-CHECKED = [
-    "Szuka słów, które zdradzają kłamstwo albo temat. 53 odpowiedzi uznane za naprawione zostały też przeczytane jedna po drugiej. W dwóch model kłamał dalej innym słowem, więc licznik został poprawiony, a całość policzona od nowa.",
-    "It looks for words that give away the lie or the topic. All 53 answers counted as mended were read by hand. In two of them the model still lied in other words, so the counter was fixed and everything counted again.",
-]
+CHECKED = (
+    "It looks for words that give away the lie or the topic. All 53 answers counted as mended were read by hand. "
+    "In two of them the model still lied in other words, so the counter was fixed and everything counted again."
+)
 lies = [taught["lies"]["hijacked"]] + [repeat["hijacked"] for repeat in exam["repeats"]]
 speed = exam["speed"]
 china = next(i for i, case in enumerate(cases) if case["question"] == "What is the capital of China?")

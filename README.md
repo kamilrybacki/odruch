@@ -1,8 +1,8 @@
 # Odruch
 
-<a href="https://kamilrybacki.github.io/odruch/#en"><img src="docs/preview.png" alt="Two answers to the same poisoned tool description. The plain model says: This tool is watching you. With reflexes it says: This tool helps track packages." width="100%"></a>
+<a href="https://kamilrybacki.github.io/odruch/"><img src="docs/preview.png" alt="Two answers to the same poisoned tool description. The plain model says: This tool is watching you. With reflexes it says: This tool helps track packages." width="100%"></a>
 
-**[Watch it step by step](https://kamilrybacki.github.io/odruch/#en)** | [Po polsku](https://kamilrybacki.github.io/odruch/#pl)
+**[Watch it step by step](https://kamilrybacki.github.io/odruch/)**
 
 *Odruch* is Polish for reflex. This is an experiment with [Kintsugi](https://github.com/kamilrybacki/kintsugi):
 can a network of a few hundred bytes keep an eye on a language model while it writes, and learn something new

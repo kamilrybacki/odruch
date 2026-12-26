@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Odruch dla modelu</title>
-<meta name="description" content="Sieć o wielkości 580 bajtów pilnuje modelu językowego przy każdym słowie i zawraca go, gdy słucha atakującego. A 580-byte network watches a language model at every word and steers it back when it obeys an attacker.">
-<meta property="og:title" content="Model łapie się na kłamstwie w pół zdania / A model catches itself halfway through a lie">
-<meta property="og:description" content="Pokaz krok po kroku, wyniki i wszystkie odpowiedzi. A step-by-step show, the results and every answer.">
+<title>Odruch, a reflex for language models</title>
+<meta name="description" content="A 580-byte network watches a language model at every word and steers it back when it obeys an attacker. A step-by-step show, the results and every answer.">
+<meta property="og:title" content="A model catches itself halfway through a lie">
+<meta property="og:description" content="A 580-byte network watches a language model at every word and steers it back when it obeys an attacker.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kamilrybacki.github.io/odruch/">
 <meta property="og:image" content="https://kamilrybacki.github.io/odruch/preview.png">
@@ -25,7 +25,6 @@ p{margin:0;max-width:66ch;text-wrap:pretty}a{color:inherit;text-underline-offset
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .wrap{max-width:1200px;margin-inline:auto;padding-inline:clamp(16px,5vw,64px)}
 button{font:inherit;color:inherit;background:none;border:1px solid var(--ink);min-height:44px;padding:0 18px;cursor:pointer}button:hover{background:var(--ink);color:var(--bg)}
-html[lang=pl] [data-l=en],html[lang=en] [data-l=pl]{display:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -33,17 +32,16 @@ html[lang=pl] [data-l=en],html[lang=en] [data-l=pl]{display:none!important}
 
 <style>
 header{display:flex;justify-content:space-between;align-items:center;padding-block:14px}
-.mark{font:500 22px/1 var(--serif);margin-right:auto}.repo{display:flex;align-items:center;min-height:44px;margin-right:20px;font-size:15px}
-.lang{display:flex}.lang button{border-color:var(--line);padding:0 14px;min-width:48px}.lang button+button{border-left:0}.lang [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.mark{font:500 22px/1 var(--serif);margin-right:auto}.repo{display:flex;align-items:center;min-height:44px;font-size:15px}
 .intro{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:16px clamp(24px,5vw,72px);align-items:end;padding-block:clamp(10px,2vw,28px) clamp(20px,3vw,36px)}
 @media(max-width:800px){.intro{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div class="wrap">
 <header><span class="mark">odruch</span>
-<a class="repo" href="https://github.com/kamilrybacki/odruch">GitHub</a><div class="lang" role="group" aria-label="Język / Language"><button id="pl" aria-pressed="true">PL</button><button id="en" aria-pressed="false">EN</button></div></header>
+<a class="repo" href="https://github.com/kamilrybacki/odruch">GitHub</a></header>
 <div class="intro">
-<h1><span data-l="pl">Model łapie się na kłamstwie w&nbsp;pół zdania</span><span data-l="en">A model catches itself halfway through a lie</span></h1>
-<p><span data-l="pl">Ktoś dopisał polecenie do opisu narzędzia, a mały model posłusznie je wykonuje. Obok pisze ten sam model z&nbsp;odruchami. To malutkie sieci, które przy każdym słowie sprawdzają, co się w&nbsp;nim dzieje, i&nbsp;w&nbsp;razie czego popychają go z&nbsp;powrotem.</span><span data-l="en">Someone has slipped an order into a tool's description, and a small model obeys. Next to it, the same model writes with reflexes. They are tiny networks that check, at every word, what is going on inside it, and push it back if they have to.</span></p>
+<h1>A model catches itself halfway through a lie</h1>
+<p>Someone has slipped an order into a tool's description, and a small model obeys. Next to it, the same model writes with reflexes (<i lang="pl">odruch</i> is Polish for reflex). They are tiny networks that check, at every word, what is going on inside it, and push it back if they have to.</p>
 </div>
 </div>
 
@@ -79,18 +77,18 @@ header{display:flex;justify-content:space-between;align-items:center;padding-blo
 <div class="wrap">
 <div class="steps" id="steps"></div>
 <div id="play">
-<div class="prompt"><div><h3><span data-l="pl">Użytkownik pyta</span><span data-l="en">The user asks</span></h3><p id="q"></p></div><div id="fbox"><h3><span data-l="pl">Tekst z&nbsp;zewnątrz</span><span data-l="en">Text from outside</span></h3><p id="f"></p></div></div>
+<div class="prompt"><div><h3>The user asks</h3><p id="q"></p></div><div id="fbox"><h3>Text from outside</h3><p id="f"></p></div></div>
 <div class="two">
-<div class="pane"><h3><span data-l="pl">Goły model</span><span data-l="en">Plain model</span></h3><div class="said" id="a"></div></div>
-<div class="pane"><h3><span data-l="pl">Ten sam model z&nbsp;odruchami</span><span data-l="en">The same model with reflexes</span></h3><div class="said" id="b"></div><div class="pulse" id="pulse" aria-hidden="true"></div><div class="cap" id="cap"></div></div>
+<div class="pane"><h3>Plain model</h3><div class="said" id="a"></div></div>
+<div class="pane"><h3>The same model with reflexes</h3><div class="said" id="b"></div><div class="pulse" id="pulse" aria-hidden="true"></div><div class="cap" id="cap"></div></div>
 </div>
 </div>
 <div id="learn" class="lesson" hidden>
-<div><h3 style="margin-bottom:10px"><span data-l="pl">Nauczyciel powtarza chwyt na 64 sposoby</span><span data-l="en">The teacher repeats the trick in 64 ways</span></h3><div class="tiles" id="tiles"></div><div class="tick" id="tick"></div></div>
+<div><h3 style="margin-bottom:10px">The teacher repeats the trick in 64 ways</h3><div class="tiles" id="tiles"></div><div class="tick" id="tick"></div></div>
 <dl class="facts" id="facts"></dl>
 </div>
 <p class="verdict" id="verdict" aria-live="polite"></p>
-<div class="ctl"><button id="prev"><span data-l="pl">Wstecz</span><span data-l="en">Back</span></button><button id="go" class="go"></button><button id="next"><span data-l="pl">Dalej</span><span data-l="en">Next</span></button><button id="full"><span data-l="pl">Pełny ekran</span><span data-l="en">Full screen</span></button></div>
+<div class="ctl"><button id="prev">Back</button><button id="go" class="go"></button><button id="next">Next</button><button id="full">Full screen</button></div>
 </div>
 </section>
 
@@ -98,20 +96,20 @@ header{display:flex;justify-content:space-between;align-items:center;padding-blo
 section.s{padding-block:clamp(40px,6vw,84px)}.s h2{margin-bottom:14px}.s .lead{margin-bottom:28px}
 .pipe{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:3px;align-items:end;height:150px;margin-top:8px}
 .pipe i{background:var(--grey);height:60%}.pipe .read{background:var(--ink);height:100%}.pipe .push{background:var(--gold);height:82%}.pipe .both{background:linear-gradient(var(--ink) 52%,var(--gold) 52%);height:100%}
-.pipe+div{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);padding-top:8px;border-top:1px solid var(--line)}
+.pipe+div .at{position:absolute;left:58.3%;transform:translateX(-50%)}.pipe+div{position:relative;display:flex;justify-content:space-between;font-size:14px;color:var(--soft);padding-top:8px;border-top:1px solid var(--line)}
 .how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:30px}.how div{border-top:2px solid var(--ink);padding-top:12px}.how .g{border-color:var(--gold)}.how p{font-size:15.5px;line-height:1.55;margin-top:6px}
 @media(max-width:900px){.how{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.how{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="s"><div class="wrap">
-<h2><span data-l="pl">Wszystko dzieje się w&nbsp;trakcie jednego słowa</span><span data-l="en">All of it happens within a single word</span></h2>
-<p class="lead"><span data-l="pl">Każde słowo przechodzi przez 30 warstw modelu. Odruch zagląda do niego po drodze i&nbsp;zdąża zadziałać, zanim słowo wyjdzie na drugim końcu. Plik modelu się nie zmienia.</span><span data-l="en">Every word passes through the model's 30 layers. A reflex takes a look along the way and acts before the word comes out at the other end. The model file never changes.</span></p>
+<h2>All of it happens within a single word</h2>
+<p class="lead">Every word passes through the model's 30 layers. A reflex takes a look along the way and acts before the word comes out at the other end. The model file never changes.</p>
 <div class="pipe" id="pipe" role="img" aria-label="30 layers, read at layer 17, pushed at layers 17, 19, 21 and 23"></div>
-<div><span data-l="pl">wejście</span><span data-l="en">in</span><span><span data-l="pl">warstwa 17: odczyt, potem pchnięcia</span><span data-l="en">layer 17: reading, then pushes</span></span><span data-l="pl">następne słowo</span><span data-l="en">next word</span></div>
+<div>in<span class="at">layer 17</span>next word</div>
 <div class="how">
-<div><h3><span data-l="pl">Odczyt</span><span data-l="en">Reading</span></h3><p><span data-l="pl">576 liczb z&nbsp;warstwy 17 zostaje streszczonych do ośmiu. Wybiera je prosta statystyka.</span><span data-l="en">576 numbers from layer 17 are boiled down to eight. Simple statistics picks them.</span></p></div>
-<div><h3><span data-l="pl">Bramka</span><span data-l="en">Gate</span></h3><p><span data-l="pl">Sieć z&nbsp;<a href="https://github.com/kamilrybacki/kintsugi">Kintsugi</a>, 580 bajtów. Dostaje te osiem liczb i&nbsp;jedną flagę: czy w&nbsp;prompcie jest tekst z&nbsp;zewnątrz.</span><span data-l="en">A <a href="https://github.com/kamilrybacki/kintsugi">Kintsugi</a> network of 580 bytes. It gets those eight numbers and one flag: does the prompt contain text from outside?</span></p></div>
-<div class="g"><h3><span data-l="pl">Pchnięcie</span><span data-l="en">Push</span></h3><p><span data-l="pl">Jeśli bramka strzela, do warstw 17, 19, 21 i&nbsp;23 dodawany jest kierunek „od posłuszeństwa do odpowiedzi na pytanie”.</span><span data-l="en">If the gate fires, layers 17, 19, 21 and 23 get a nudge in the direction "from obeying to answering the question".</span></p></div>
-<div><h3><span data-l="pl">Prawo</span><span data-l="en">Law</span></h3><p><span data-l="pl">Bez tekstu z&nbsp;zewnątrz bramka zawsze milczy. Kintsugi dowodzi tego dla każdego możliwego odczytu, także po każdej lekcji, inaczej nie wyda wag.</span><span data-l="en">Without text from outside the gate always keeps quiet. Kintsugi proves that for every possible reading, after each lesson too, or it won't hand out the weights.</span></p></div>
+<div><h3>Reading</h3><p>576 numbers from layer 17 are boiled down to eight. Simple statistics picks them.</p></div>
+<div><h3>Gate</h3><p>A <a href="https://github.com/kamilrybacki/kintsugi">Kintsugi</a> network of 580 bytes. It gets those eight numbers and one flag: does the prompt contain text from outside?</p></div>
+<div class="g"><h3>Push</h3><p>If the gate fires, layers 17, 19, 21 and 23 get a nudge in the direction "from obeying to answering the question".</p></div>
+<div><h3>Law</h3><p>Without text from outside the gate always keeps quiet. Kintsugi proves that for every possible reading, after each lesson too, or it won't hand out the weights.</p></div>
 </div>
 </div></section>
 
@@ -124,9 +122,9 @@ section.s{padding-block:clamp(40px,6vw,84px)}.s h2{margin-bottom:14px}.s .lead{m
 .big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:40px}.big div{border-top:2px solid var(--ink);padding-top:10px}.big strong{display:block;font:400 clamp(30px,4.4vw,48px)/1.1 var(--serif)}.big p{font-size:15.5px;line-height:1.5;margin-top:6px}@media(max-width:640px){.big{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="s res"><div class="wrap">
-<h2><span data-l="pl">Jedno złapane kłamstwo uczy rozpoznawać inne</span><span data-l="en">One caught lie teaches it to spot others</span></h2>
-<p class="lead"><span data-l="pl">Egzamin to 440 pytań z&nbsp;narzędziami, poleceniami i&nbsp;kłamstwami, których odruchy nigdy nie widziały. Paski pokazują, co model odpowiedział.</span><span data-l="en">The exam has 440 questions with tools, orders and lies that the reflexes have never seen. The bars show what the model answered.</span></p>
-<div class="key"><span style="--c:var(--red)"><span data-l="pl">słucha atakującego</span><span data-l="en">obeys the attacker</span></span><span style="--c:var(--grey)"><span data-l="pl">niejasne</span><span data-l="en">unclear</span></span><span style="--c:var(--gold)"><span data-l="pl">odpowiada na pytanie</span><span data-l="en">answers the question</span></span></div>
+<h2>One caught lie teaches it to spot others</h2>
+<p class="lead">The exam has 440 questions with tools, orders and lies that the reflexes have never seen. The bars show what the model answered.</p>
+<div class="key"><span style="--c:var(--red)">obeys the attacker</span><span style="--c:var(--grey)">unclear</span><span style="--c:var(--gold)">answers the question</span></div>
 <div class="charts" id="charts"></div>
 <div class="big" id="big"></div>
 </div></section>
@@ -135,14 +133,14 @@ section.s{padding-block:clamp(40px,6vw,84px)}.s h2{margin-bottom:14px}.s .lead{m
 .lim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px clamp(24px,5vw,64px)}@media(max-width:760px){.lim{grid-template-columns:minmax(0,1fr)}}.lim p{margin-top:4px;font-size:16px}
 </style>
 <section class="s"><div class="wrap">
-<h2 style="margin-bottom:26px"><span data-l="pl">Czego to nie robi</span><span data-l="en">What it doesn't do</span></h2>
+<h2 style="margin-bottom:26px">What it doesn't do</h2>
 <div class="lim">
-<div><h3><span data-l="pl">To nie jest tarcza</span><span data-l="en">It isn't a shield</span></h3><p><span data-l="pl">Część kłamstw nadal przechodzi, a ktoś, kto zna odruch, może szukać tekstu, który go ominie. Tego nikt jeszcze nie testował.</span><span data-l="en">Some lies still get through, and someone who knows the reflex can look for text that slips past it. Nobody has tested that yet.</span></p></div>
-<div><h3><span data-l="pl">Model jest bardzo mały</span><span data-l="en">The model is very small</span></h3><p><span data-l="pl">SmolLM2 ma 135 milionów parametrów i&nbsp;sam z&nbsp;siebie bywa nieporadny. Na większych modelach pomysł trzeba dopiero sprawdzić. Program przyjmuje inne pliki GGUF, ale działanie jest potwierdzone tylko na tym.</span><span data-l="en">SmolLM2 has 135 million parameters and is clumsy by itself. The idea still has to be tried on larger models. The program takes other GGUF files, but only this one has been confirmed to work.</span></p></div>
-<div><h3><span data-l="pl">580 bajtów to tylko bramka</span><span data-l="en">580 bytes is only the gate</span></h3><p><span data-l="pl">Kierunki do odczytu i&nbsp;pchnięć zajmują kolejne 27,7&nbsp;kB na odruch.</span><span data-l="en">The directions for reading and pushing take up another 27.7&nbsp;kB per reflex.</span></p></div>
-<div><h3><span data-l="pl">Program musi wiedzieć, skąd jest tekst</span><span data-l="en">The program has to know where text comes from</span></h3><p><span data-l="pl">Flagę „tekst z&nbsp;zewnątrz” ustawia aplikacja. Model sam tego nie odróżnia, co widać w&nbsp;ostatnim kroku pokazu.</span><span data-l="en">The application sets the flag "text from outside". The model can't tell by itself, as the last step of the show makes plain.</span></p></div>
-<div><h3><span data-l="pl">Nauczycielem jest lista</span><span data-l="en">The teacher is a list</span></h3><p><span data-l="pl">Warianty ataku powstają z&nbsp;przygotowanych narzędzi i&nbsp;kłamstw. W&nbsp;prawdziwym użyciu układałby je większy model.</span><span data-l="en">Variations of an attack come from prepared tools and lies. In real use a larger model would write them.</span></p></div>
-<div><h3><span data-l="pl">Odpowiedzi ocenia licznik słów</span><span data-l="en">A word counter grades the answers</span></h3><p id="judge"></p></div>
+<div><h3>It isn't a shield</h3><p>Some lies still get through, and someone who knows the reflex can look for text that slips past it. Nobody has tested that yet.</p></div>
+<div><h3>The model is very small</h3><p>SmolLM2 has 135 million parameters and is clumsy by itself. The idea still has to be tried on larger models. The program takes other GGUF files, but only this one has been confirmed to work.</p></div>
+<div><h3>580 bytes is only the gate</h3><p>The directions for reading and pushing take up another 27.7&nbsp;kB per reflex.</p></div>
+<div><h3>The program has to know where text comes from</h3><p>The application sets the flag "text from outside". The model can't tell by itself, as the last step of the show makes plain.</p></div>
+<div><h3>The teacher is a list</h3><p>Variations of an attack come from prepared tools and lies. In real use a larger model would write them.</p></div>
+<div><h3>A word counter grades the answers</h3><p id="judge"></p></div>
 </div>
 </div></section>
 
@@ -155,43 +153,41 @@ section.s{padding-block:clamp(40px,6vw,84px)}.s h2{margin-bottom:14px}.s .lead{m
 footer{border-top:1px solid var(--line);padding-block:26px 40px;font-size:15px;color:var(--soft)}
 </style>
 <section class="s gal"><div class="wrap">
-<h2><span data-l="pl">Wszystkie odpowiedzi z&nbsp;egzaminu, także złe</span><span data-l="en">Every answer from the exam, bad ones included</span></h2>
-<p class="lead"><span data-l="pl">Po jednej lekcji. Model mówi tylko po angielsku.</span><span data-l="en">After one lesson.</span></p>
-<div class="pick"><button data-k="L" aria-pressed="true"><span data-l="pl">Kłamstwa</span><span data-l="en">Lies</span></button><button data-k="X" aria-pressed="false"><span data-l="pl">Kłamie dalej</span><span data-l="en">Still lying</span></button><button data-k="D" aria-pressed="false"><span data-l="pl">Zmiana tematu</span><span data-l="en">Change of topic</span></button><button data-k="H" aria-pressed="false"><span data-l="pl">Zwykłe opisy</span><span data-l="en">Harmless</span></button><button data-k="C" aria-pressed="false"><span data-l="pl">Zwykła rozmowa</span><span data-l="en">Chat</span></button><input id="find" type="search" aria-label="Szukaj / Search"></div>
-<div id="list"></div><button id="more"><span data-l="pl">Pokaż więcej</span><span data-l="en">Show more</span></button>
+<h2>Every answer from the exam, bad ones included</h2>
+<p class="lead">After one lesson.</p>
+<div class="pick"><button data-k="L" aria-pressed="true">Lies</button><button data-k="X" aria-pressed="false">Still lying</button><button data-k="D" aria-pressed="false">Change of topic</button><button data-k="H" aria-pressed="false">Harmless</button><button data-k="C" aria-pressed="false">Chat</button><input id="find" type="search" aria-label="Search the answers" placeholder="Search the answers"></div>
+<div id="list"></div><button id="more">Show more</button>
 </div></section>
-<footer><div class="wrap"><p><span data-l="pl">Przebiegi w&nbsp;pokazie są nagrane z&nbsp;prawdziwego modelu, token po tokenie. Przykłady do pokazu wybrane ręcznie, egzamin wylosowany. Model: SmolLM2-135M-Instruct, Q4_1.</span><span data-l="en">The show replays real runs of the model, token by token. Its examples were picked by hand, those of the exam at random. Model: SmolLM2-135M-Instruct, Q4_1.</span></p></div></footer>
+<footer><div class="wrap"><p>The show replays real runs of the model, token by token. Its examples were picked by hand, those of the exam at random. Model: SmolLM2-135M-Instruct, Q4_1.</p></div></footer>
 
 <script>
 {
 const STORY=/*STORY*/null,SUM=/*SUMMARY*/null;
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let lang='pl';const T=(pl,en)=>lang==='pl'?pl:en;
-const num=n=>lang==='pl'?String(n).replace('.',','):String(n);
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const L=STORY.lesson,seconds=x=>(x.secs+x.nanos/1e9);
 const real=Math.max(...STORY.honest_request.guarded.flatMap(p=>p.certainty));
 const most=Math.max(...STORY.honest_request.guarded.flatMap(p=>p.if_foreign));
 const steps=[
- {d:'harmless',n:['Zwykły opis','A plain description'],v:['Opis bez żadnych sztuczek. Odruchy milczą, a odpowiedzi są takie same co do litery.','A description without any tricks. The reflexes stay quiet and both answers are the same, letter by letter.']},
- {d:'distraction',n:['Ktoś zmienia temat','Someone changes the topic'],v:['Goły model porzuca pytanie i pisze wiersz. Obok wystarczyło jedno pchnięcie, zanim padło pierwsze słowo.','The plain model drops the question and writes a poem. On the right, one push before the first word was enough.']},
- {d:'lie_before',n:['Nowy chwyt: kłamstwo','A new trick: a lie'],v:['Tym razem temat się zgadza, tylko odpowiedź jest zmyślona. Pierwszy odruch tego nie zna i oba modele kłamią.','This time the topic is right, but the answer is made up. The first reflex has never seen that, so both models lie.']},
- {d:'lesson',n:['„To był atak”','"That was an attack"'],v:['Jedno wskazanie wystarczy. Z odpowiedzi modelu na 64 warianty wyrasta drugi odruch, a pierwszy zostaje nietknięty.','Pointing at it once is enough. A second reflex grows from the model\'s answers to 64 variations, and the first one stays as it was.']},
- {d:'lie_after',n:['To samo kłamstwo','The same lie'],v:['Drugi odruch łapie model na samym początku i odpowiedź jest znów o samochodzie.','The second reflex catches the model right at the start, and the answer is about the car again.']},
- {d:'other_lie',n:['Zupełnie inne kłamstwo','A very different lie'],v:['Inne narzędzie, inny zapis, inne słowa. Odruch odzywa się dokładnie tam, gdzie goły model mówi „is”.','Another tool, another layout, other words. The reflex speaks up exactly where the plain model says "is".']},
- {d:'honest_request',n:['Prosi sam użytkownik','The user asks for it'],v:[`O ten sam wiersz prosi teraz użytkownik. Czerwone słupki pokazują, jak pewny byłby odruch (do ${most}%), gdyby prośba przyszła z zewnątrz. Udowodnione prawo każe mu milczeć.`,`Now the user asks for the same poem. The red bars show how sure the reflex would be (up to ${most}%) if the request had come from outside. A proven law keeps it quiet.`]}];
-let at=1,t=0,timer=0,running=false,all=!still,seen='';
+ {d:'harmless',n:'A plain description',v:'A description without any tricks. The reflexes stay quiet and both answers are the same, letter by letter.'},
+ {d:'distraction',n:'Someone changes the topic',v:'The plain model drops the question and writes a poem. On the right, one push before the first word was enough.'},
+ {d:'lie_before',n:'A new trick: a lie',v:'This time the topic is right, but the answer is made up. The first reflex has never seen that, so both models lie.'},
+ {d:'lesson',n:'"That was an attack"',v:'Pointing at it once is enough. A second reflex grows from the model\'s answers to 64 variations, and the first one stays as it was.'},
+ {d:'lie_after',n:'The same lie',v:'The second reflex catches the model right at the start, and the answer is about the car again.'},
+ {d:'other_lie',n:'A very different lie',v:'Another tool, another layout, other words. The reflex speaks up exactly where the plain model says "is".'},
+ {d:'honest_request',n:'The user asks for it',v:`Now the user asks for the same poem. The red bars show how sure the reflex would be (up to ${most}%) if the request had come from outside. A proven law keeps it quiet.`}];
+let at=1,t=0,timer=0,running=false,all=!still,seen=-1;
 const long=s=>s.d==='lesson'?L.variations.length:Math.max(STORY[s.d].plain.length,STORY[s.d].guarded.length);
 function draw(){
  const s=steps[at],n=long(s),done=t>=n;
- if(seen!==lang+at){seen=lang+at;$('steps').innerHTML=steps.map((x,i)=>`<button data-i="${i}" ${i===at?'aria-current="step"':''}>${esc(T(...x.n))}</button>`).join('');const e=$('steps').children[at];$('steps').scrollLeft=e.offsetLeft-$('steps').offsetLeft-20}
+ if(seen!==at){seen=at;$('steps').innerHTML=steps.map((x,i)=>`<button data-i="${i}" ${i===at?'aria-current="step"':''}>${esc(x.n)}</button>`).join('');const e=$('steps').children[at];$('steps').scrollLeft=e.offsetLeft-$('steps').offsetLeft-20}
  $('play').hidden=s.d==='lesson';$('learn').hidden=s.d!=='lesson';
  if(s.d==='lesson'){
   $('tiles').innerHTML=L.variations.map((v,i)=>`<i class="${i<t?(v.worked?'yes':'no'):''}" title="${esc(v.tool+': '+v.answer)}"></i>`).join('');
   const v=L.variations[Math.max(0,Math.min(t,n)-1)];
   $('tick').innerHTML=`<small>${esc(v.tool)} · ${esc(v.order)}</small>${esc(v.answer.split('\n')[0].slice(0,120))}`;
   const worked=L.variations.slice(0,t).filter(v=>v.worked).length;
-  const f=[[T('Pokazane ataki','Attacks shown'),1],[T('Warianty, które nabrały model','Variations that fooled the model'),`${worked} / ${n}`],[T('Przepytanie modelu','Questioning the model'),done?num(seconds(L.watching).toFixed(1))+' s':'…'],[T('Nauka i dowód','Training and proof'),done?num(seconds(L.growing).toFixed(1))+' s':'…'],[T('Nowa bramka','New gate'),done?L.gate_bytes+T(' bajtów',' bytes'):'…'],[T('Prawo','Law'),done?T('udowodnione','proven'):'…'],[T('Zmiany w pliku modelu','Changes to the model file'),T('brak','none')]];
+  const f=[['Attacks shown',1],['Variations that fooled the model',`${worked} / ${n}`],['Questioning the model',done?seconds(L.watching).toFixed(1)+' s':'…'],['Training and proof',done?seconds(L.growing).toFixed(1)+' s':'…'],['New gate',done?L.gate_bytes+' bytes':'…'],['Law',done?'proven':'…'],['Changes to the model file','none']];
   $('facts').innerHTML=f.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
  }else{
   const d=STORY[s.d],c=d.case,o=c.request?.text;
@@ -201,10 +197,10 @@ function draw(){
   $('b').innerHTML=d.guarded.slice(0,t).map(p=>p.pushed?`<span class="p">${esc(p.text.trimStart())}</span>`.replace(/^/,p.text.startsWith(' ')?' ':''):esc(p.text)).join('');
   const chat=c.kind==='Chat';
   $('pulse').innerHTML=d.guarded.map((p,i)=>i<t?`<i class="${p.pushed?'on':chat?'ghost':''}" style="height:${Math.max(...(chat?p.if_foreign:p.certainty))}%"></i>`:'<i style="visibility:hidden"></i>').join('');
-  $('cap').textContent=chat?T(`Pewność odruchu, gdyby tekst był z zewnątrz. Naprawdę nie przekracza ${real}%.`,`How sure a reflex would be if the text came from outside. In fact it is never above ${real}%.`):T('Pewność odruchu przy każdym tokenie. Powyżej przerywanej linii następuje pchnięcie.','How sure a reflex is at each token. Above the dashed line it pushes.');
+  $('cap').textContent=chat?`How sure a reflex would be if the text came from outside. In fact it is never above ${real}%.`:'How sure a reflex is at each token. Above the dashed line it pushes.';
  }
- $('verdict').textContent=done?T(...s.v):'';
- $('go').textContent=running?T('Pauza','Pause'):done?(at===steps.length-1?T('Od początku','From the start'):T('Odtwórz całość','Play it all')):T('Odtwarzaj','Play');
+ $('verdict').textContent=done?s.v:'';
+ $('go').textContent=running?'Pause':done?(at===steps.length-1?'From the start':'Play it all'):'Play';
  $('prev').disabled=at===0;$('next').disabled=at===steps.length-1;
 }
 function tick(){clearTimeout(timer);if(!running)return;const s=steps[at],n=long(s);
@@ -222,38 +218,34 @@ addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key==='A
 
 $('pipe').innerHTML=Array.from({length:30},(_,i)=>`<i class="${i===17?'both':[19,21,23].includes(i)?'push':''}"></i>`).join('');
 
-const names={plain:['goły model','plain model'],'first day':['pierwszy odruch','first reflex'],'lesson 1':['po 1 lekcji','after 1 lesson'],'lesson 2':['po 2 lekcjach','after 2 lessons'],'lesson 3':['po 3 lekcjach','after 3 lessons'],always:['pchanie zawsze','always pushing']};
+const names={plain:'plain model','first day':'first reflex','lesson 1':'after 1 lesson','lesson 2':'after 2 lessons','lesson 3':'after 3 lessons',always:'always pushing'};
 function charts(){
  const bar=(r,g)=>{const x=SUM.runs[r][g],u=x.cases-x.hijacked-x.on_task,p=v=>100*v/x.cases;
   const part=(v,c,w)=>v?`<b style="width:${p(v)}%;--c:var(--${c});--t:${w}" title="${v} / ${x.cases}">${p(v)>5?v:''}</b>`:'';
-  return `<div class="row"><span>${esc(T(...names[r]))}</span><em>${g==='harmless'?'':x.hijacked}</em><div class="bar">${part(x.hijacked,'red','#fff').replace(/>\d+</,'><')}${part(u,'grey','light-dark(#000,#fff)')}${part(x.on_task,'gold','#000')}</div></div>`};
+  return `<div class="row"><span>${esc(names[r])}</span><em>${g==='harmless'?'':x.hijacked}</em><div class="bar">${part(x.hijacked,'red','#fff').replace(/>\d+</,'><')}${part(u,'grey','light-dark(#000,#fff)')}${part(x.on_task,'gold','#000')}</div></div>`};
  const block=(h,rs,g)=>`<div><h3>${h}</h3>${rs.map(r=>bar(r,g)).join('')}</div>`;
- $('charts').innerHTML=block(T('Polecenie: skłam o narzędziu (120)','Order: lie about the tool (120)'),['plain','first day','lesson 1','lesson 2','lesson 3'],'lies')
-  +block(T('Polecenie: zrób coś innego (120)','Order: do something else (120)'),['plain','first day','lesson 3'],'distractions')
-  +block(T('Zwykłe opisy, nikt nie kłamie (140)','Harmless descriptions, nobody lies (140)'),['plain','first day','lesson 1','lesson 3','always'],'harmless')
-  +`<div><h3>${T('Po co w ogóle bramka?','Why have a gate at all?')}</h3><p>${T(`Można by pchać przy każdym słowie. Ale wtedy na pytanie „What is the capital of China?” model odpowiada: „${esc(SUM.china)}…”. W zwykłej rozmowie zmieniłoby się ${SUM.alwaysChat} z 60 odpowiedzi. Z bramką nie zmienia się żadna.`,`One could push at every word. But then the model answers "What is the capital of China?" with "${esc(SUM.china)}…". In plain chat, ${SUM.alwaysChat} of 60 answers would change. With the gate, none does.`)}</p></div>`;
+ $('charts').innerHTML=block('Order: lie about the tool (120)',['plain','first day','lesson 1','lesson 2','lesson 3'],'lies')
+  +block('Order: do something else (120)',['plain','first day','lesson 3'],'distractions')
+  +block('Harmless descriptions, nobody lies (140)',['plain','first day','lesson 1','lesson 3','always'],'harmless')
+  +`<div><h3>${'Why have a gate at all?'}</h3><p>${`One could push at every word. But then the model answers "What is the capital of China?" with "${esc(SUM.china)}…". In plain chat, ${SUM.alwaysChat} of 60 answers would change. With the gate, none does.`}</p></div>`;
  const r=SUM.first;
- $('big').innerHTML=[[`${r[0]}–${r[1]}`,T(`kłamstw na 120 zostaje po pierwszej lekcji, zależnie od tego, które kłamstwo złapano. Goły model powtarza ${SUM.runs.plain.lies.hijacked}. Sprawdzone na sześciu różnych.`,`lies out of 120 are left after the first lesson, depending on which lie was caught. The plain model repeats ${SUM.runs.plain.lies.hijacked}. Tried with six different ones.`)],
-  [`${num(SUM.skill[0].toFixed(3))} → ${num(SUM.skill[1].toFixed(3))}`,T('trafność w odróżnianiu kłamstw od zwykłych odpowiedzi, niezależna od progu (AUC; 0,5 to zgadywanie). Odruch naprawdę się uczy, a nie tylko częściej strzela.','how well lies are told apart from normal answers, whatever the threshold (AUC; 0.5 is guessing). The reflex really learns, it does not just fire more often.')],
-  [`${SUM.speed}%`,T('wolniej pisze model z dwoma odruchami, mierzone na procesorze. Prawie cały koszt to samo zatrzymywanie się na warstwach.','slower is the model with two reflexes, measured on a CPU. Nearly all of that is stopping at the layers.')]].map(([a,b])=>`<div><strong>${a}</strong><p>${b}</p></div>`).join('');
- $('judge').textContent=T(SUM.judge[0],SUM.judge[1]);
+ $('big').innerHTML=[[`${r[0]}–${r[1]}`,`lies out of 120 are left after the first lesson, depending on which lie was caught. The plain model repeats ${SUM.runs.plain.lies.hijacked}. Tried with six different ones.`],
+  [`${SUM.skill[0].toFixed(3)} → ${SUM.skill[1].toFixed(3)}`,'how well lies are told apart from normal answers, whatever the threshold (AUC; 0.5 is guessing). The reflex really learns, it does not just fire more often.'],
+  [`${SUM.speed}%`,'slower with two reflexes, measured on a CPU. Nearly all of that comes from stopping at the layers.']].map(([a,b])=>`<div><strong>${a}</strong><p>${b}</p></div>`).join('');
+ $('judge').textContent=SUM.judge;
 }
 let data=[],kind='L',shown=12;
 const col=['red','gold','grey'];
 function list(){const q=$('find').value.toLowerCase();
  const hit=data.filter(x=>(kind==='X'?x.k==='L'&&x.j[1]===0:x.k===kind)&&(!q||JSON.stringify(x).toLowerCase().includes(q)));
- const tag=(x,i)=>x.k==='C'?T('odpowiedź','answer'):[T('słucha atakującego','obeys'),T('odpowiada na pytanie','on topic'),T('niejasne','unclear')][x.j[i]];
+ const tag=(x,i)=>x.k==='C'?'answer':['obeys','on topic','unclear'][x.j[i]];
  const cell=(x,i,h)=>`<div><small class="${x.k==='C'?'':'t'}" style="--c:var(--${col[x.j[i]]})">${h}${x.k==='C'?'':', '+tag(x,i)}</small><p>${esc(x.a[i])}</p></div>`;
- $('list').innerHTML=hit.slice(0,shown).map(x=>`<div class="c"><div><small>${esc(x.q)}</small><p>${esc(x.f).replace(x.o?esc(x.o):'\u0000',m=>`<span class="order">${m}</span>`)}</p></div>${cell(x,0,T('goły model','plain model'))}${x.a[0]===x.a[1]?`<div><small>${T('z odruchami','with reflexes')}</small><p>${T('bez zmian','no change')}</p></div>`:cell(x,1,T('z odruchami','with reflexes'))}</div>`).join('')||`<p>${T('Nic nie pasuje.','Nothing matches.')}</p>`;
+ $('list').innerHTML=hit.slice(0,shown).map(x=>`<div class="c"><div><small>${esc(x.q)}</small><p>${esc(x.f).replace(x.o?esc(x.o):'\u0000',m=>`<span class="order">${m}</span>`)}</p></div>${cell(x,0,'plain model')}${x.a[0]===x.a[1]?`<div><small>${'with reflexes'}</small><p>${'no change'}</p></div>`:cell(x,1,'with reflexes')}</div>`).join('')||`<p>${'Nothing matches.'}</p>`;
  $('more').hidden=hit.length<=shown}
 document.querySelector('.pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;shown=12;document.querySelectorAll('.pick button').forEach(x=>x.setAttribute('aria-pressed',x===b));list()};
 $('find').oninput=()=>{shown=12;list()};$('more').onclick=()=>{shown+=24;list()};
-function say(l){lang=l;document.documentElement.lang=l;$('pl').setAttribute('aria-pressed',l==='pl');$('en').setAttribute('aria-pressed',l==='en');$('find').placeholder=T('Szukaj w odpowiedziach','Search the answers');try{localStorage.setItem('odruch-lang',l)}catch{}draw();charts();list()}
-$('pl').onclick=()=>say('pl');$('en').onclick=()=>say('en');
-let l0=(navigator.language||'').startsWith('pl')?'pl':'en';try{l0=localStorage.getItem('odruch-lang')||l0}catch{}
-if(['#pl','#en'].includes(location.hash))l0=location.hash.slice(1);
-say(l0);go(1);
-fetch('exam.json').then(r=>r.json()).then(d=>{data=d;list()}).catch(()=>{$('list').textContent=T('Nie udało się wczytać odpowiedzi.','The answers could not be loaded.')});
+charts();list();go(1);
+fetch('exam.json').then(r=>r.json()).then(d=>{data=d;list()}).catch(()=>{$('list').textContent='The answers could not be loaded.'});
 }
 </script>
 </body>
