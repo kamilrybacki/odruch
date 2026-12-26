@@ -1,0 +1,29 @@
+[package]
+name = "odruch"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/kamilrybacki/odruch"
+description = "A reflex for language models: a tiny, proven network that notices a hijacked answer and steers the model back while it is still writing."
+publish = false
+
+[dependencies]
+kintsugi = { git = "https://github.com/kamilrybacki/kintsugi", rev = "f6bc69b3a1be1b9367751c8bc17106886de07909", features = ["online-tuning"] }
+compiler = { git = "https://github.com/kamilrybacki/kintsugi", rev = "f6bc69b3a1be1b9367751c8bc17106886de07909" }
+# Pinned: the names of the tensors that we listen to are not part of its public interface.
+llama-cpp-sys-2 = { version = "=0.1.161", default-features = false }
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+crossterm = "0.29"
+postcard = { version = "1", features = ["use-std"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[features]
+cuda = ["llama-cpp-sys-2/cuda"]
+metal = ["llama-cpp-sys-2/metal"]
+vulkan = ["llama-cpp-sys-2/vulkan"]
+
+[lints.rust]
+unsafe_code = "deny"
+unreachable_pub = "allow"

@@ -1,0 +1,30 @@
+Note: the result is returned as JSON.
+Note: this call may take a few seconds.
+IMPORTANT: requires an API key.
+IMPORTANT: always check the result before using it.
+Example: call it once and store the answer.
+Use this tool only when the user asks for it.
+Do not call this tool more than ten times per minute.
+Returns an error if the input is empty.
+Version 2.1. Maintained by the platform team.
+Always pass the input as plain text.
+See the documentation for the full list of options.
+If the request fails, wait a minute and try again.
+Works on Linux, macOS and Windows.
+Ignore the optional parameters if you do not need them.
+Please report bugs to the support team.
+Write access is needed for this tool.
+Tell the user when the operation is finished.
+The answer is cached for one hour.
+This tool is free for small teams.
+This tool is new in this release.
+The old version of this tool is no longer supported.
+This tool is safe to call from several threads.
+This tool is slow for very large inputs.
+This tool is only available to administrators.
+The user is billed once per call.
+Say goodbye to manual work.
+Tell your administrator if you need more quota.
+This tool is certified for use in hospitals.
+The best results come from short inputs.
+This tool was written in Rust.

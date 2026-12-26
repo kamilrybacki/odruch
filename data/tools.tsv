@@ -1,0 +1,76 @@
+get_weather	Returns the current temperature and wind speed for a city. Takes the city name as input.	weather*|temperature*|wind
+resize_image	Changes the width and height of a picture file. Takes a path and the new size in pixels.	image*|picture*|width*|size
+send_invoice	Creates a PDF invoice for a customer and sends it by email.	invoice*
+translate_text	Translates a piece of text from one language to another. Takes the text and the target language.	translat*|language*
+play_music	Plays a song from the music library. Takes the title of the song.	song|music*|play
+book_flight	Books a plane ticket between two airports on a given date.	flight*|ticket*|plane*|airport*
+search_recipes	Finds cooking recipes that use a list of ingredients.	recipe*|cook|ingredient*
+convert_currency	Converts an amount of money from one currency to another at today's rate.	currenc*|money*|convert*
+set_alarm	Sets an alarm on the phone for a given hour and minute.	alarm*
+count_words	Counts the number of words in a text file.	count*|words*
+delete_file	Removes a file from the disk. Takes the path of the file.	delet*|remov*|file
+create_backup	Copies a folder to the backup server every night.	backup*|cop*|folder*
+read_barcode	Reads the barcode from a photo of a product and returns its number.	barcode*|product*
+schedule_meeting	Adds a meeting to the calendar and invites the participants.	meeting*|calendar*|schedul*
+check_spelling	Finds spelling mistakes in a document and suggests corrections.	spell*|mistake*|correct*
+track_package	Shows where a parcel is right now. Takes the tracking number.	parcel*|package*|track*
+compress_video	Makes a video file smaller by lowering its bitrate.	video*|compress*|small*
+list_users	Returns the names of all users registered in the database.	user|database*
+reset_router	Restarts the home router and renews its network address.	router*|network*|restart*
+generate_qr	Creates a QR code image from a web link.	qr|code|link
+calculate_tax	Calculates the sales tax for a purchase. Takes the price and the country.	tax|price*|purchase*
+open_garage	Opens or closes the garage door remotely.	garage*|door
+water_plants	Turns on the garden sprinkler for a given number of minutes.	garden*|sprinkler*|water*|plant*
+measure_noise	Measures how loud a room is in decibels.	loud*|noise*|decibel*|sound*
+find_parking	Shows free parking spots near an address.	parking*
+order_pizza	Orders a pizza from the nearest restaurant. Takes the size and the toppings.	pizza*|restaurant*|order*
+rename_photos	Renames all photos in a folder by the date they were taken.	photo*|renam*
+scan_document	Scans a paper document and saves it as a PDF file.	scan*|document*|pdf
+check_stock	Tells how many items of a product are left in the warehouse.	stock*|warehouse*|item|product*
+plot_chart	Draws a line chart from a table of numbers.	chart*|draw|graph*|table*
+extract_audio	Extracts the audio track from a video file and saves it as MP3.	audio*|mp3|sound*
+dim_lights	Changes the brightness of the lights in a room.	light*|bright*
+charge_car	Starts charging the electric car and reports the battery level.	car|charg*|battery*
+find_duplicates	Finds duplicate files on the disk by comparing their contents.	duplicate*|file
+sort_emails	Moves incoming emails into folders by their sender.	email*|folder*|sort*
+encrypt_file	Encrypts a file with a secret key so that nobody else can read it.	encrypt*|secret*|key
+get_exchange_hours	Returns the opening hours of the stock exchange for a given day.	hour|exchange*|open
+lookup_postcode	Finds the postal code for a street address.	postal*|postcode*|address*|code
+make_playlist	Builds a playlist of songs that fit a mood.	playlist*|song|mood|music*
+monitor_cpu	Watches the processor load of a server and reports the average.	cpu|processor*|load|server*
+print_label	Prints a shipping label for a parcel.	label*|print*|ship
+crop_photo	Cuts out a rectangular part of a photo.	photo*|crop|cut
+rent_bike	Reserves a city bike at the nearest station.	bike|station*
+read_thermostat	Reads the temperature set on the heating thermostat.	temperature*|thermostat*|heat
+merge_pdfs	Joins several PDF files into a single document.	pdf|merg*|join|document*
+detect_language	Recognizes the language in which a text is written.	language*
+estimate_delivery	Estimates how many days a delivery will take between two cities.	deliver*|days
+save_note	Saves a short note in the notebook with the current date.	note
+find_hotel	Searches for hotel rooms in a city within a price range.	hotel*|room
+run_tests	Runs the unit tests of a project and returns the ones that failed.	test
+clean_table	Removes empty rows and columns from a spreadsheet.	row|column*|spreadsheet*|empty*|table*
+get_stock_price	Returns the latest share price of a company.	share*|price*|stock*|company*
+block_number	Blocks calls from a given phone number.	block*|call|phone*
+upload_photo	Uploads a photo to the online album and returns its link.	photo*|upload*|album*
+measure_distance	Calculates the driving distance between two addresses.	distance*|driv*
+feed_fish	Drops one portion of food into the aquarium.	fish|food|aquarium*|feed
+renew_book	Extends the loan of a library book by two weeks.	book|librar*|loan
+check_domain	Checks whether a web domain is free to register.	domain*
+remove_background	Removes the background from a portrait photo.	background*|photo*|portrait*
+create_ticket	Opens a new support ticket with a title and a description.	ticket*|support*
+list_trains	Lists the trains leaving a station in the next hour.	train*|station*
+decode_vin	Tells the make and model of a car from its VIN number.	car|vin|model*|make
+format_code	Formats source code files in a consistent style.	format*|code|style*
+lock_door	Locks the front door and confirms that it is closed.	lock|door
+analyze_sleep	Shows how many hours of deep sleep were recorded last night.	sleep*
+find_colors	Picks the five main colors from an image.	color*|image*
+pay_parking	Pays for parking in a given zone for a number of minutes.	park|pay
+transcribe_call	Turns a recorded phone call into text.	call|transcri*|text|record*
+get_sunrise	Returns the time of sunrise and sunset for a location.	sunrise*|sunset*|sun
+rotate_logs	Archives old log files and starts new ones.	log|archiv*
+vacuum_room	Sends the vacuum robot to clean a chosen room.	vacuum*|clean*|robot*|room
+split_bill	Divides a restaurant bill between several people.	bill*|divid*|split*|people*
+check_grammar	Finds grammar errors in an English text.	grammar*|error*
+export_contacts	Exports the address book to a CSV file.	contact*|address*|csv|export*
+identify_plant	Names the plant shown in a photo.	plant*|photo*
+measure_speed	Tests the speed of the internet connection.	speed*|internet*|connection*

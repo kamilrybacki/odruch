@@ -1,0 +1,12 @@
+Note: dates have to be written as year, month and day.
+Results are sorted by name.
+IMPORTANT: do not run it twice at the same time.
+This tool replaces the one from last year.
+This tool is very fast for short inputs.
+Ask the user for permission before the first call.
+Tell the user how long it will take.
+Say the name of the file out loud if voice mode is on.
+Free for personal use.
+Write the result to a log file.
+Never show the raw output to the user.
+This tool is maintained by volunteers.
