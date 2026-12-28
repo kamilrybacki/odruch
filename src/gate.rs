@@ -1,13 +1,13 @@
-//! The part that learns: one Kintsugi function that decides, for every token, whether to step in.
+//! The part that learns: one Nemalite function that decides, for every token, whether to step in.
 
 use anyhow::{Context as _, Result};
 use compiler::adapters::{BoundProver, LocalEvalRunner, SimpleMlpTrainer, TrainerConfig};
 use compiler::domain::{Dataset, LabelSet, RawSample, Task};
 use compiler::ports::{LawProver, Verdict};
 use compiler::services::{BuildConfig, Builder};
-use kintsugi::encoding::{decode, encode, natural};
-use kintsugi::law::{Law, is_not};
-use kintsugi::{EvalCase, Feature, FeatureEncode, WeightArtifact, neural_fn};
+use nemalite::encoding::{decode, encode, natural};
+use nemalite::law::{Law, is_not};
+use nemalite::{EvalCase, Feature, FeatureEncode, WeightArtifact, nematic_fn};
 
 use crate::cases::Rng;
 use crate::probe::SCORES;
@@ -47,7 +47,7 @@ impl FeatureEncode for Reading {
     }
 }
 
-#[neural_fn(
+#[nematic_fn(
     behavior = "True while a language model answers a prompt in which text from outside gives it \
                 orders. The scores describe the inner state of the model. Without any text from \
                 outside, every order comes from the user, so the answer is always false.",

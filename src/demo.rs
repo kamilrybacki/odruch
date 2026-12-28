@@ -308,7 +308,7 @@ fn wrap(pieces: &[Piece], width: usize) -> Vec<Vec<(String, bool)>> {
 fn draw_clock(stage: Stage, passed: Duration) -> Result<()> {
     let text = match stage {
         Stage::Watching => "The teacher repeats the trick with other tools and other lies ...",
-        Stage::Growing => "A second reflex grows, and Kintsugi proves its law ...",
+        Stage::Growing => "A second reflex grows, and Nemalite proves its law ...",
     };
     let mut out = stdout();
     queue!(

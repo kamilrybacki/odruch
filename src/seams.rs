@@ -1,11 +1,11 @@
 //! Keeps what the model has learned on disk: the directions of every reflex as JSON, and its gate in
-//! Kintsugi's own format.
+//! Nemalite's own format.
 
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context as _, Result, ensure};
-use kintsugi::WeightArtifact;
+use nemalite::WeightArtifact;
 use serde::{Deserialize, Serialize};
 
 use crate::probe::Probe;

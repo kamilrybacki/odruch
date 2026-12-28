@@ -2,7 +2,7 @@
 //! same forward pass.
 
 use anyhow::Result;
-use kintsugi::WeightArtifact;
+use nemalite::WeightArtifact;
 use serde::{Deserialize, Serialize};
 
 use crate::engine::Hook;

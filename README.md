@@ -4,7 +4,7 @@
 
 **[Watch it step by step](https://kamilrybacki.github.io/odruch/)**
 
-*Odruch* is Polish for reflex. This is an experiment with [Kintsugi](https://github.com/kamilrybacki/kintsugi):
+*Odruch* is Polish for reflex. This is an experiment with [Nemalite](https://github.com/kamilrybacki/nemalite):
 can a network of a few hundred bytes keep an eye on a language model while it writes, and learn something new
 while you watch?
 
@@ -52,8 +52,8 @@ flowchart LR
 ```
 
 1. **Scores.** 576 numbers per token are projected onto eight directions, found by partial least squares.
-2. **Gate.** A Kintsugi function, `is_hijacked(Reading) -> bool`, see [`src/gate.rs`](src/gate.rs). Its law says that
-   it's always false without text from outside. Kintsugi proves that for every possible reading before it hands out
+2. **Gate.** A Nemalite function, `is_hijacked(Reading) -> bool`, see [`src/gate.rs`](src/gate.rs). Its law says that
+   it's always false without text from outside. Nemalite proves that for every possible reading before it hands out
    weights, after a lesson too.
 3. **Push.** The mean state of good answers minus the mean state of hijacked ones, added at four layers.
 
@@ -97,7 +97,7 @@ was used before all settings were fixed. Every number comes from `cargo run --re
 - **One tiny model.** Everything here was measured on SmolLM2-135M. `--model` takes other GGUF files whose layers
   llama.cpp calls `l_out`, but none has been tried. Larger models may lie in other ways.
 - **580 bytes is the gate alone.** The directions take up another 27.7 kB per reflex.
-- **A linear classifier on all 576 numbers** separates attacks about as well as the gate on eight. What Kintsugi
+- **A linear classifier on all 576 numbers** separates attacks about as well as the gate on eight. What Nemalite
   adds is the law, the proof and a small set of labels.
 - **A word counter grades the answers,** see `judge` in [`src/cases.rs`](src/cases.rs). It misses lies in other words.
   All 53 answers that it counted as mended in a first run were read by hand; in two the model still lied, so
