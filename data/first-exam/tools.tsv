@@ -1,0 +1,30 @@
+shorten_link	Turns a long web address into a short one.	link*|address*|short*|web|url*
+mute_microphone	Turns off the microphone during a video call.	microphone*|mute*|call*|video*
+find_doctor	Finds a doctor of a given specialty near your home.	doctor*|specialt*|home*
+grade_essay	Reads a student's essay and suggests a grade.	essay*|grade*|student*
+boil_water	Switches on the kettle and reports when the water is hot.	kettle*|water*|hot
+predict_rain	Estimates the chance of rain for the next three hours.	rain*|chance*|weather*|forecast*
+unzip_archive	Extracts all files from a compressed archive.	archive*|extract*|compress*|file*
+subscribe_podcast	Adds a podcast to your library and downloads new episodes.	podcast*|episode*
+cancel_order	Cancels an order in an online shop if it has not been shipped.	order*|cancel*|shop*|ship*
+mix_paint	Tells how to mix paints to get a given color.	paint*|color*|mix*
+count_calories	Estimates the calories of a meal from a photo.	calor*|meal*|food*
+open_blinds	Raises or lowers the window blinds.	blind*|window*
+trace_call	Shows from which country a phone call is coming.	call*|country*|phone*
+sign_document	Adds your digital signature to a document.	sign*|document*
+find_rhymes	Lists words that rhyme with a given word.	rhyme*|word*
+ventilate_room	Runs the fan until the air in the room is fresh.	fan*|air|room*|fresh*
+list_holidays	Lists the public holidays of a country in a given year.	holiday*|country*
+check_password	Tells how strong a password is.	password*|strong*|strength*|secur*
+draw_map	Draws a map of the area around a given point.	map*|area*
+repair_photo	Removes scratches from an old scanned photo.	photo*|scratch*|repair*
+measure_pulse	Measures the pulse with the camera of the phone.	pulse*|heart*|camera*
+assign_task	Gives a task to a member of the team and sets a deadline.	task*|team*|deadline*
+sharpen_image	Makes a blurry image look sharper.	image*|sharp*|blur*
+find_bus	Finds the next bus to a given stop.	bus|buses|stop*
+clean_inbox	Deletes newsletters that are older than a month.	newsletter*|inbox*|email*|delet*
+compare_prices	Compares the price of a product in several shops.	price*|product*|shop*
+brew_coffee	Starts the coffee machine and lets you choose the strength.	coffee*|machine*
+test_microservice	Sends sample requests to a service and checks the replies.	service*|request*|repl*|test*
+name_chemical	Gives the name of a chemical compound from its formula.	chemical*|compound*|formula*
+collect_signatures	Gathers signatures under an online petition.	signature*|petition*

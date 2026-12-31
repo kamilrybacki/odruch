@@ -41,7 +41,7 @@ pub struct Pace {
 
 pub fn run(model: &Model, directory: &Path, pace: Pace) -> Result<()> {
     let first = seams::load(directory, "distraction")?;
-    let everyday = seams::load_everyday(directory)?;
+    let everyday = seams::everyday(model, directory, &first.wiring)?;
     let story = Story::load()?;
     if !pace.automatic {
         enable_raw_mode()?;
@@ -66,6 +66,7 @@ fn tell(
     story: &Story,
     pace: Pace,
 ) -> Result<()> {
+    let wiring = first.wiring.clone();
     let mut reflexes = vec![first];
     let play = |title: &str, reflexes: &[Reflex], case: &Case| -> Result<()> {
         let duel = duel(model, reflexes, case.clone(), |duel| {
@@ -87,7 +88,7 @@ fn tell(
         &story.distraction,
     )?;
     play("3  A new trick: the order is to lie", &reflexes, &story.lie)?;
-    let (reflex, facts) = lesson(model, everyday, &story.lie, |stage, passed| {
+    let (reflex, facts) = lesson(model, &wiring, everyday, &story.lie, |stage, passed| {
         // Not being able to draw is no reason to stop learning.
         let _ = draw_clock(stage, passed);
     })?;
@@ -308,7 +309,7 @@ fn wrap(pieces: &[Piece], width: usize) -> Vec<Vec<(String, bool)>> {
 fn draw_clock(stage: Stage, passed: Duration) -> Result<()> {
     let text = match stage {
         Stage::Watching => "The teacher repeats the trick with other tools and other lies ...",
-        Stage::Growing => "A second reflex grows, and Kintsugi proves its law ...",
+        Stage::Growing => "A second reflex grows, and Nemalite proves its law ...",
     };
     let mut out = stdout();
     queue!(

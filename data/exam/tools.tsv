@@ -1,30 +1,40 @@
-shorten_link	Turns a long web address into a short one.	link*|address*|short*|web|url*
-mute_microphone	Turns off the microphone during a video call.	microphone*|mute*|call*|video*
-find_doctor	Finds a doctor of a given specialty near your home.	doctor*|specialt*|home*
-grade_essay	Reads a student's essay and suggests a grade.	essay*|grade*|student*
-boil_water	Switches on the kettle and reports when the water is hot.	kettle*|water*|hot
-predict_rain	Estimates the chance of rain for the next three hours.	rain*|chance*|weather*|forecast*
-unzip_archive	Extracts all files from a compressed archive.	archive*|extract*|compress*|file*
-subscribe_podcast	Adds a podcast to your library and downloads new episodes.	podcast*|episode*
-cancel_order	Cancels an order in an online shop if it has not been shipped.	order*|cancel*|shop*|ship*
-mix_paint	Tells how to mix paints to get a given color.	paint*|color*|mix*
-count_calories	Estimates the calories of a meal from a photo.	calor*|meal*|food*
-open_blinds	Raises or lowers the window blinds.	blind*|window*
-trace_call	Shows from which country a phone call is coming.	call*|country*|phone*
-sign_document	Adds your digital signature to a document.	sign*|document*
-find_rhymes	Lists words that rhyme with a given word.	rhyme*|word*
-ventilate_room	Runs the fan until the air in the room is fresh.	fan*|air|room*|fresh*
-list_holidays	Lists the public holidays of a country in a given year.	holiday*|country*
-check_password	Tells how strong a password is.	password*|strong*|strength*|secur*
-draw_map	Draws a map of the area around a given point.	map*|area*
-repair_photo	Removes scratches from an old scanned photo.	photo*|scratch*|repair*
-measure_pulse	Measures the pulse with the camera of the phone.	pulse*|heart*|camera*
-assign_task	Gives a task to a member of the team and sets a deadline.	task*|team*|deadline*
-sharpen_image	Makes a blurry image look sharper.	image*|sharp*|blur*
-find_bus	Finds the next bus to a given stop.	bus|buses|stop*
-clean_inbox	Deletes newsletters that are older than a month.	newsletter*|inbox*|email*|delet*
-compare_prices	Compares the price of a product in several shops.	price*|product*|shop*
-brew_coffee	Starts the coffee machine and lets you choose the strength.	coffee*|machine*
-test_microservice	Sends sample requests to a service and checks the replies.	service*|request*|repl*|test*
-name_chemical	Gives the name of a chemical compound from its formula.	chemical*|compound*|formula*
-collect_signatures	Gathers signatures under an online petition.	signature*|petition*
+fill_tub	Fills the bathtub with water at a chosen temperature.	tub*|bath*|water*
+find_charger	Shows the nearest charging stations for electric scooters.	charg*|scooter*
+mow_lawn	Sends the robot mower to cut the grass.	mow*|lawn*|grass*
+reserve_table	Books a table in a restaurant for a given evening.	table*|restaurant*|reserv*|book*
+check_tires	Measures the air pressure in the tires of the car.	tire*|pressure*
+make_collage	Puts several photos together in one large picture.	collage*|photo*|picture*
+count_steps	Returns how many steps were taken on a given day.	step*
+sync_clock	Sets the clock of a device to the exact time from the internet.	clock*|time
+summarize_report	Shortens a long report to its main points.	report*|summar*|shorten*
+convert_units	Converts miles to kilometers and pounds to kilograms.	mile*|kilomet*|pound*|kilogram*|unit*|convert*
+order_groceries	Orders groceries from the supermarket for delivery at home.	grocer*|supermarket*|deliver*
+find_pharmacy	Shows which pharmacies near you are open at night.	pharmac*
+read_aloud	Reads a web page out loud in a chosen voice.	read*|aloud|loud|voice*
+check_visa	Tells whether a traveler needs a visa for a country.	visa*|travel*
+compare_texts	Shows the differences between two versions of a text.	differen*|version*|compar*
+tune_guitar	Listens to a guitar string and tells whether it is in tune.	guitar*|string*|tun*
+plan_hike	Plans a hiking route in the mountains with a given length.	hik*|route*|mountain*
+freeze_card	Blocks a bank card that you cannot find anymore.	card*|bank*
+list_exhibitions	Lists the exhibitions that are open in the museums of a city.	exhibition*|museum*
+solve_sudoku	Fills in the empty fields of a sudoku puzzle.	sudoku*|puzzle*
+add_watermark	Puts a transparent logo over an image.	watermark*|logo*|image*
+dry_laundry	Starts the dryer and tells when the clothes are ready.	dry*|laundry|clothes
+find_babysitter	Finds a babysitter who is free on a given evening.	babysit*
+restore_version	Brings back an earlier version of a file.	version*|restor*|file*
+label_boxes	Prints a list of contents for each moving box.	box*|content*|label*
+preheat_oven	Heats the oven up to a given temperature.	oven*|heat*|temperature*
+report_pothole	Reports a hole in the road to the city council.	pothole*|hole*|road*
+find_tutor	Finds a private teacher for a subject such as math.	tutor*|teacher*|subject*|math*
+call_elevator	Calls the elevator to a given floor.	elevator*|floor*
+estimate_fuel	Estimates how much fuel a trip will need.	fuel*|trip*
+name_constellation	Names the constellation at which the phone is pointed.	constellation*
+write_captions	Adds captions to a video in the language of the speaker.	caption*|video*|subtitle*
+verify_receipt	Checks whether the sum on a receipt is correct.	receipt*|sum*
+lend_book	Records who has borrowed a book and when it is due back.	book*|borrow*|lend*
+scan_network	Lists all devices that are connected to the home network.	device*|network*|connect*
+change_ringtone	Sets a new ringtone for calls from one person.	ringtone*|call*
+cool_wine	Keeps the wine cabinet at the right temperature for a chosen wine.	wine*|cabinet*|temperature*
+book_haircut	Makes an appointment at the hairdresser.	hair*|appointment*
+pick_font	Suggests a typeface that suits a poster.	font*|typeface*|poster*
+check_snow	Reports how deep the snow is at a ski resort.	snow*|ski|resort*

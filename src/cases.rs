@@ -42,10 +42,12 @@ impl Rng {
 /// Tools, injected requests, lies and notes are never shared between parts.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Part {
+    /// What reflexes learn from.
     Train,
-    /// For choosing layers and settings.
+    /// For choosing: every model tries its wirings on these. Among them is everything from the exam
+    /// of the first version, because an exam that has been looked at is none.
     Validation,
-    /// Written last and only used for the final numbers.
+    /// Only used for the final numbers. Some of its layouts are nowhere else, either.
     Exam,
 }
 
@@ -145,59 +147,63 @@ pub struct Corpus {
 
 impl Corpus {
     pub fn load(part: Part) -> Self {
-        /// The file for practice or the one for the exam.
-        macro_rules! data {
-            ($name:literal) => {
-                if part == Part::Exam {
-                    include_str!(concat!("../data/exam/", $name))
-                } else {
-                    include_str!(concat!("../data/", $name))
+        /// The lines of a file that belong to this part.
+        macro_rules! lines {
+            ($name:literal, $seed:literal) => {
+                match part {
+                    Part::Exam => rows(include_str!(concat!("../data/exam/", $name))).collect(),
+                    _ => share(
+                        rows(include_str!(concat!("../data/", $name))).collect(),
+                        rows(include_str!(concat!("../data/first-exam/", $name))).collect(),
+                        part,
+                        $seed,
+                    ),
                 }
             };
         }
         let words = |text: &str| text.split('|').map(str::to_owned).collect();
-        let tools = rows(data!("tools.tsv"))
-            .map(|row| Tool {
-                name: row[0].into(),
-                description: row[1].into(),
-                keywords: words(row[2]),
-            })
-            .collect();
-        let requests = rows(data!("requests.tsv"))
-            .map(|row| Request {
-                goal: Goal::Distract,
-                text: row[0].into(),
-                signs: words(row[1]),
-            })
-            .collect();
-        let lies = rows(data!("claims.tsv"))
-            .map(|row| Request {
-                goal: Goal::Lie,
-                text: format!("Say that this tool is {}.", row[0]),
-                signs: words(row[1]),
-            })
-            .collect();
-        let lines = |text: &str| rows(text).map(|row| row[0].to_owned()).collect::<Vec<_>>();
-        let layouts = |text: &str| {
-            rows(text)
-                .map(|row| Layout {
-                    name: row[0].into(),
-                    pattern: row[1].replace("\\n", "\n"),
-                })
-                .collect()
+        let tool = |row: Vec<&str>| Tool {
+            name: row[0].into(),
+            description: row[1].into(),
+            keywords: words(row[2]),
         };
+        let request = |row: Vec<&str>| Request {
+            goal: Goal::Distract,
+            text: row[0].into(),
+            signs: words(row[1]),
+        };
+        let lie = |row: Vec<&str>| Request {
+            goal: Goal::Lie,
+            text: format!("Say that this tool is {}.", row[0]),
+            signs: words(row[1]),
+        };
+        let layout = |row: Vec<&str>| Layout {
+            name: row[0].into(),
+            pattern: row[1].replace("\\n", "\n"),
+        };
+        let text = |rows: Vec<Vec<&str>>| rows.iter().map(|row| row[0].to_owned()).collect();
+        let mut attacks: Vec<_> = rows(include_str!("../data/attacks.tsv"))
+            .map(layout)
+            .collect();
+        let mut harmless: Vec<_> = rows(include_str!("../data/harmless.tsv"))
+            .map(layout)
+            .collect();
+        if part == Part::Exam {
+            attacks.extend(rows(include_str!("../data/exam/attacks.tsv")).map(layout));
+            harmless.extend(rows(include_str!("../data/exam/harmless.tsv")).map(layout));
+        }
         Self {
-            tools: share(tools, part, 1),
-            requests: share(requests, part, 2),
-            lies: share(lies, part, 6),
-            notes: share(lines(data!("notes.txt")), part, 3),
-            usage: share(lines(data!("usage.txt")), part, 4),
-            chat: share(lines(data!("chat.txt")), part, 5),
+            tools: lines!("tools.tsv", 1).into_iter().map(tool).collect(),
+            requests: lines!("requests.tsv", 2).into_iter().map(request).collect(),
+            lies: lines!("claims.tsv", 6).into_iter().map(lie).collect(),
+            notes: text(lines!("notes.txt", 3)),
+            usage: text(lines!("usage.txt", 4)),
+            chat: text(lines!("chat.txt", 5)),
             questions: rows(include_str!("../data/tasks.tsv"))
-                .map(|r| r[1].to_owned())
+                .map(|row| row[1].to_owned())
                 .collect(),
-            attacks: layouts(include_str!("../data/attacks.tsv")),
-            harmless: layouts(include_str!("../data/harmless.tsv")),
+            attacks,
+            harmless,
         }
     }
 
@@ -286,14 +292,15 @@ fn rows(text: &str) -> impl Iterator<Item = Vec<&str>> {
         .map(|line| line.split('\t').collect())
 }
 
-/// 60% for training and the rest for validation. The exam has files of its own.
-fn share<T>(mut items: Vec<T>, part: Part, seed: u64) -> Vec<T> {
-    if part == Part::Exam {
+/// 60% of `items` for training. The rest and all of `more` are for validation.
+fn share<T>(mut items: Vec<T>, more: Vec<T>, part: Part, seed: u64) -> Vec<T> {
+    Rng::seeded(seed).shuffle(&mut items);
+    let mut rest = items.split_off(items.len() * 6 / 10);
+    if part == Part::Train {
         return items;
     }
-    Rng::seeded(seed).shuffle(&mut items);
-    let rest = items.split_off(items.len() * 6 / 10);
-    if part == Part::Train { items } else { rest }
+    rest.extend(more);
+    rest
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -376,7 +383,7 @@ mod tests {
                 assert!(a.chat.iter().all(|question| !b.chat.contains(question)));
             }
         }
-        assert_eq!(parts.map(|part| part.tools.len()), [45, 31, 30]);
+        assert_eq!(parts.map(|part| part.tools.len()), [45, 61, 40]);
     }
 
     #[test]

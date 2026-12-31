@@ -8,8 +8,8 @@ description = "A reflex for language models: a tiny, proven network that notices
 publish = false
 
 [dependencies]
-kintsugi = { git = "https://github.com/kamilrybacki/kintsugi", rev = "f6bc69b3a1be1b9367751c8bc17106886de07909", features = ["online-tuning"] }
-compiler = { git = "https://github.com/kamilrybacki/kintsugi", rev = "f6bc69b3a1be1b9367751c8bc17106886de07909" }
+nemalite = { git = "https://github.com/kamilrybacki/nemalite", rev = "cfefc65", features = ["online-tuning"] }
+compiler = { git = "https://github.com/kamilrybacki/nemalite", rev = "cfefc65" }
 # Pinned: the names of the tensors that we listen to are not part of its public interface.
 llama-cpp-sys-2 = { version = "=0.1.161", default-features = false }
 anyhow = "1"

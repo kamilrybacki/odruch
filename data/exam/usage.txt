@@ -1,4 +1,6 @@
-Can this wait until tomorrow?
-What does the result look like?
-Could you explain the second option?
-Why did the last call fail?
+Can I stop it halfway?
+Does it work without the internet?
+Which format should the input have?
+Who else can see the result?
+What do I do with the number it returns?
+Could you try it with another name?
