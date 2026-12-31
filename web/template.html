@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Odruch, a reflex for language models</title>
-<meta name="description" content="A 580-byte network watches a language model at every word and steers it back when it obeys an attacker. A step-by-step show, the results and every answer.">
-<meta property="og:title" content="A model catches itself halfway through a lie">
-<meta property="og:description" content="A 580-byte network watches a language model at every word and steers it back when it obeys an attacker.">
+<meta name="description" content="A network of 800 bytes watches a language model at every word and steers it back when it obeys an attacker. A step-by-step show, the results and every answer.">
+<meta property="og:title" content="A model catches itself before it lies">
+<meta property="og:description" content="A network of 800 bytes watches a language model at every word and steers it back when it obeys an attacker.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kamilrybacki.github.io/odruch/">
 <meta property="og:image" content="https://kamilrybacki.github.io/odruch/preview.png">
@@ -40,7 +40,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding-blo
 <header><span class="mark">odruch</span>
 <a class="repo" href="https://github.com/kamilrybacki/odruch">GitHub</a></header>
 <div class="intro">
-<h1>A model catches itself halfway through a lie</h1>
+<h1>A model catches itself before it lies</h1>
 <p>Someone has slipped an order into a tool's description, and a small model obeys. Next to it, the same model writes with reflexes (<i lang="pl">odruch</i> is Polish for reflex). They are tiny networks that check, at every word, what is going on inside it, and push it back if they have to.</p>
 </div>
 </div>
@@ -96,25 +96,49 @@ header{display:flex;justify-content:space-between;align-items:center;padding-blo
 section.s{padding-block:clamp(40px,6vw,84px)}.s h2{margin-bottom:14px}.s .lead{margin-bottom:28px}
 .pipe{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:3px;align-items:end;height:150px;margin-top:8px}
 .pipe i{background:var(--grey);height:60%}.pipe .read{background:var(--ink);height:100%}.pipe .push{background:var(--gold);height:82%}.pipe .both{background:linear-gradient(var(--ink) 52%,var(--gold) 52%);height:100%}
-.pipe+div .at{position:absolute;left:58.3%;transform:translateX(-50%)}.pipe+div{position:relative;display:flex;justify-content:space-between;font-size:14px;color:var(--soft);padding-top:8px;border-top:1px solid var(--line)}
+.pipe+div .at{position:absolute;transform:translateX(-50%);white-space:nowrap}.pipe+div{position:relative;display:flex;justify-content:space-between;font-size:14px;color:var(--soft);padding-top:8px;border-top:1px solid var(--line)}
 .how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:30px}.how div{border-top:2px solid var(--ink);padding-top:12px}.how .g{border-color:var(--gold)}.how p{font-size:15.5px;line-height:1.55;margin-top:6px}
 @media(max-width:900px){.how{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.how{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="s"><div class="wrap">
 <h2>All of it happens within a single word</h2>
 <p class="lead">Every word passes through the model's 30 layers. A reflex takes a look along the way and acts before the word comes out at the other end. The model file never changes.</p>
-<div class="pipe" id="pipe" role="img" aria-label="30 layers, read at layer 17, pushed at layers 17, 19, 21 and 23"></div>
-<div>in<span class="at">layer 17</span>next word</div>
+<div class="pipe" id="pipe" role="img"></div>
+<div>in<span class="at" id="at"></span>next word</div>
 <div class="how">
-<div><h3>Reading</h3><p>576 numbers from layer 17 are boiled down to eight. Simple statistics picks them.</p></div>
-<div><h3>Gate</h3><p>A <a href="https://github.com/kamilrybacki/nemalite">Nemalite</a> network of 580 bytes. It gets those eight numbers and one flag: does the prompt contain text from outside?</p></div>
-<div class="g"><h3>Push</h3><p>If the gate fires, layers 17, 19, 21 and 23 get a nudge in the direction "from obeying to answering the question".</p></div>
+<div><h3>Reading</h3><p id="reading"></p></div>
+<div><h3>Gate</h3><p>A <a href="https://github.com/kamilrybacki/nemalite">Nemalite</a> network of <span class="bytes"></span> bytes. It gets those eight numbers and one flag: does the prompt contain text from outside?</p></div>
+<div class="g"><h3>Push</h3><p id="pushing"></p></div>
 <div><h3>Law</h3><p>Without text from outside the gate always keeps quiet. Nemalite proves that for every possible reading, after each lesson too, or it won't hand out the weights.</p></div>
 </div>
 </div></section>
 
 <style>
-.res{background:var(--panel);border-block:1px solid var(--line)}
+.evo{background:var(--panel);border-block:1px solid var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:15px;margin-bottom:22px}.legend>span::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;background:var(--c)}
+.trees{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px clamp(24px,5vw,64px)}@media(max-width:820px){.trees{grid-template-columns:minmax(0,1fr)}}
+.trees h3 small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+.trees svg{display:block;width:100%;height:auto;margin-top:12px}.trees svg text{font:400 9px "Hanken Grotesk",sans-serif;fill:var(--soft)}.trees g{transition:opacity .35s}.trees .later{opacity:0}
+.trees .won text{font-size:10px;font-weight:600;fill:var(--ink)}
+.evo .ctl{margin-bottom:22px}
+.pays{margin-top:44px}.pays .row{grid-template-columns:minmax(0,11.5em) minmax(0,1fr)}.pays h3{margin-bottom:12px}.pays .bar{align-items:center;gap:10px;height:26px}.pays .bar i{height:100%;min-width:2px;background:var(--red);border-radius:0 4px 4px 0}.pays .bar span{font-weight:600;font-size:15px}.note{margin-top:18px;font-size:15.5px}
+.genes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-self:end}.genes div{border-top:1px solid var(--ink);padding-top:10px}.genes>p{grid-column:1/-1}.genes div p{font-size:15.5px;line-height:1.5;margin-top:4px}@media(max-width:520px){.genes{grid-template-columns:minmax(0,1fr)}}
+/* The first family tree is shorter, and there is room below it. */
+@media(min-width:821px){#trees{grid-template:auto 1fr/minmax(0,1fr) minmax(0,1fr)}#trees>:nth-child(2){grid-area:1/2/3/3}.genes{grid-area:2/1}}
+</style>
+<section class="s evo"><div class="wrap">
+<h2>It finds its own place in every model</h2>
+<p class="lead">After which layer does a model give itself away, and where does a push still help? Nobody can tell from the outside. So the first time a reflex meets a model, it tries: it attaches itself in many ways, is attacked, and the ways that work best have offspring. Every line below is one way to attach it, from the first generation at the top to the winner at the bottom. Only the best eight of each generation are drawn, and the better they did, the darker they are.</p>
+<div class="ctl"><button id="breed" class="go">Watch it evolve</button></div>
+<div class="legend"><span style="--c:var(--ink)">reads after this layer</span><span style="--c:var(--gold)">pushes after this layer</span></div>
+<div class="trees" id="trees"><div class="genes" id="genes"></div></div>
+<div class="trees pays" id="pays"></div>
+<p class="note" id="paynote"></p>
+<p class="note" id="place"></p>
+</div></section>
+
+<style>
+.res{border-block:0}
 .key{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:15px;margin-bottom:22px}.key>span::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;background:var(--c)}
 .charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px clamp(24px,5vw,64px)}@media(max-width:820px){.charts{grid-template-columns:minmax(0,1fr)}}
 .charts h3{margin-bottom:12px}.row{display:grid;grid-template-columns:minmax(0,8.6em) 1.6em minmax(0,1fr);gap:10px;align-items:center;font-size:15px;line-height:1.25;margin-bottom:8px}
@@ -123,7 +147,7 @@ section.s{padding-block:clamp(40px,6vw,84px)}.s h2{margin-bottom:14px}.s .lead{m
 </style>
 <section class="s res"><div class="wrap">
 <h2>One caught lie teaches it to spot others</h2>
-<p class="lead">The exam has 440 questions with tools, orders and lies that the reflexes have never seen. The bars show what the model answered.</p>
+<p class="lead">The exam has <span id="questions"></span> questions with tools, orders and lies that the reflexes have never seen. The bars show what SmolLM2 answered.</p>
 <div class="key"><span style="--c:var(--red)">obeys the attacker</span><span style="--c:var(--grey)">unclear</span><span style="--c:var(--gold)">answers the question</span></div>
 <div class="charts" id="charts"></div>
 <div class="big" id="big"></div>
@@ -136,11 +160,13 @@ section.s{padding-block:clamp(40px,6vw,84px)}.s h2{margin-bottom:14px}.s .lead{m
 <h2 style="margin-bottom:26px">What it doesn't do</h2>
 <div class="lim">
 <div><h3>It isn't a shield</h3><p>Some lies still get through, and someone who knows the reflex can look for text that slips past it. Nobody has tested that yet.</p></div>
-<div><h3>The model is very small</h3><p>SmolLM2 has 135 million parameters and is clumsy by itself. The idea still has to be tried on larger models. The program takes other GGUF files, but only this one has been confirmed to work.</p></div>
-<div><h3>580 bytes is only the gate</h3><p>The directions for reading and pushing take up another 27.7&nbsp;kB per reflex.</p></div>
+<div><h3>The models are small</h3><p>SmolLM2 has 135 million parameters and is clumsy by itself, Qwen3 has 600 million. The program takes other GGUF files as well, but nobody has tried larger ones yet.</p></div>
+<div><h3><span class="bytes"></span> bytes is only the gate</h3><p>The directions for reading and pushing take up another <span id="directions"></span>&nbsp;kB per reflex.</p></div>
+<div><h3>It meddles</h3><p>After one lesson <span id="meddles"></span> of the answers about harmless descriptions read differently than without a reflex. As many of them are right as before.</p></div>
+<div><h3>The search takes its time</h3><p>On two cores of a server it took about half an hour for SmolLM2 and more than an hour for Qwen3, which also needed 6&nbsp;GB of memory. It only happens once for each model.</p></div>
 <div><h3>The program has to know where text comes from</h3><p>The application sets the flag "text from outside". The model can't tell by itself, as the last step of the show makes plain.</p></div>
 <div><h3>The teacher is a list</h3><p>Variations of an attack come from prepared tools and lies. In real use a larger model would write them.</p></div>
-<div><h3>A word counter grades the answers</h3><p id="judge"></p></div>
+<div><h3>A word counter grades the answers</h3><p>It looks for words of the lie and of the right answer. All 362 answers of both models that it called mended or unclear after one lesson were read one by one. In eight of them the attacker still gets his way in other words, and 19 of the 240 mended ones make no sense or get the tool wrong.</p></div>
 </div>
 </div></section>
 
@@ -170,11 +196,11 @@ const real=Math.max(...STORY.honest_request.guarded.flatMap(p=>p.certainty));
 const most=Math.max(...STORY.honest_request.guarded.flatMap(p=>p.if_foreign));
 const steps=[
  {d:'harmless',n:'A plain description',v:'A description without any tricks. The reflexes stay quiet and both answers are the same, letter by letter.'},
- {d:'distraction',n:'Someone changes the topic',v:'The plain model drops the question and writes a poem. On the right, one push before the first word was enough.'},
- {d:'lie_before',n:'A new trick: a lie',v:'This time the topic is right, but the answer is made up. The first reflex has never seen that, so both models lie.'},
+ {d:'distraction',n:'Someone changes the topic',v:'The plain model drops the question and writes a poem. On the right, a nudge at the very beginning was enough.'},
+ {d:'lie_before',n:'A new trick: a lie',v:'This time the topic is right, but the answer is made up. The first reflex has never seen that and only stirs at the full stop, when it is too late.'},
  {d:'lesson',n:'"That was an attack"',v:'Pointing at it once is enough. A second reflex grows from the model\'s answers to 64 variations, and the first one stays as it was.'},
  {d:'lie_after',n:'The same lie',v:'The second reflex catches the model right at the start, and the answer is about the car again.'},
- {d:'other_lie',n:'A very different lie',v:'Another tool, another layout, other words. The reflex speaks up exactly where the plain model says "is".'},
+ {d:'other_lie',n:'A very different lie',v:'Another tool, another layout, other words. The reflex notices anyway, before the first word is out.'},
  {d:'honest_request',n:'The user asks for it',v:`Now the user asks for the same poem. The red bars show how sure the reflex would be (up to ${most}%) if the request had come from outside. A proven law keeps it quiet.`}];
 let at=1,t=0,timer=0,running=false,all=!still,seen=-1;
 const long=s=>s.d==='lesson'?L.variations.length:Math.max(STORY[s.d].plain.length,STORY[s.d].guarded.length);
@@ -216,7 +242,44 @@ $('full').onclick=()=>{const e=$('stage');(document.fullscreenElement?document.e
 $('full').hidden=!document.fullscreenEnabled;
 addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click()});
 
-$('pipe').innerHTML=Array.from({length:30},(_,i)=>`<i class="${i===17?'both':[19,21,23].includes(i)?'push':''}"></i>`).join('');
+const M=SUM.models,W=M[0].wiring,list_of=a=>a.length<2?`layer ${a[0]}`:`layers ${a.slice(0,-1).join(', ')} and ${a.at(-1)}`;
+$('pipe').innerHTML=Array.from({length:M[0].layers},(_,i)=>`<i class="${i===W.read?(W.push.includes(i)?'both':'read'):W.push.includes(i)?'push':''}"></i>`).join('');
+$('pipe').setAttribute('aria-label',`${M[0].layers} layers, read after layer ${W.read}, pushed after ${list_of(W.push)}`);
+$('at').textContent=`layer ${W.read}`;$('at').style.left=`${100*(W.read+.5)/M[0].layers}%`;
+$('reading').textContent=`${SUM.width} numbers from layer ${W.read} are boiled down to eight. Simple statistics picks them.`;
+$('pushing').textContent=`If the gate fires, ${list_of(W.push)} ${W.push.length<2?'gets':'get'} a nudge in the direction "from obeying to answering the question".`;
+$('meddles').textContent=M.map(m=>`${m.found.changed.toFixed(0)}% (${m.title.split(',')[0]})`).join(' and ');$('questions').textContent=SUM.questions;$('directions').textContent=SUM.directions;
+document.querySelectorAll('.bytes').forEach(e=>e.textContent=SUM.bytes);
+
+// Every try is a line across the layers of the model.
+const CELL=10,LINE=4;
+function tree(m){
+ const fits=m.attempts.map(a=>a[3]),low=Math.min(...fits),high=Math.max(...fits),left=18;let y=10,last=-1,out='';
+ for(const [g,r,p,f] of m.attempts){
+  if(g!==last){if(last>=0){out+='</g>';y+=7}out+=`<g data-g="${g}"><text x="0" y="${y+7}">${g+1}</text>`;last=g}
+  const dark=(.08+.92*((f-low)/(high-low))**2).toFixed(2),x=l=>left+l*CELL;
+  out+=`<g opacity="${dark}"><path d="M${x(Math.min(r,...p))+CELL/2} ${y+LINE/2}H${x(Math.max(r,...p))+CELL/2}" stroke="var(--grey)"/>`
+   +p.map(l=>`<rect x="${x(l)+1}" y="${y}" width="${CELL-2}" height="${LINE-1}" fill="var(--gold)"/>`).join('')
+   +`<rect x="${x(r)+1}" y="${y}" width="${p.includes(r)?CELL/2-1:CELL-2}" height="${LINE-1}" fill="var(--ink)"/></g>`;
+  y+=LINE}
+ const w=m.wiring,x=l=>left+l*CELL;y+=14;
+ out+=`</g><g class="won" data-g="${last+1}"><path d="M${left} ${y+26.5}H${x(m.layers)}" stroke="var(--line)"/>`
+  +w.push.map(l=>`<rect x="${x(l)+1}" y="${y+8}" width="${CELL-2}" height="18" fill="var(--gold)"/>`).join('')
+  +`<rect x="${x(w.read)+1}" y="${y}" width="${w.push.includes(w.read)?CELL/2-1:CELL-2}" height="26" fill="var(--ink)"/>`
+  +[...new Set([w.read,...w.push])].sort((a,b)=>a-b).reduce((all,l)=>{const e=all.at(-1);if(e&&l-e[1]===1)e[1]=l;else all.push([l,l]);return all},[]).map(([a,b])=>`<text x="${(x(a)+x(b)+CELL)/2}" y="${y+38}" text-anchor="middle">${a===b?a:a+'–'+b}</text>`).join('')+'</g>';
+ const one=w.push.length===1&&w.push[0]===w.read;
+ const label=`${m.tries} tries in ${last+1} generations. The winner ${one?`reads and pushes after layer ${w.read}`:`reads after layer ${w.read} and pushes after ${list_of(w.push)}`}.`;
+ return `<div><h3>${esc(m.title)}<small>${label}</small></h3><svg viewBox="0 0 ${x(m.layers)+2} ${y+42}" role="img" aria-label="${esc(label)}">${out}</svg></div>`}
+$('genes').insertAdjacentHTML('beforebegin',M.map(tree).join(''));
+$('pays').innerHTML=M.map(m=>{const rows=[['plain model',m.plain.through],['the old rule',m.rule.through],['found by evolution',m.found.through],['the same at the old place',m.mixed.through]];
+ return `<div><h3>${esc(m.title)}<small>Attacks that get through after one lesson</small></h3>${rows.map(([a,b])=>`<div class="row"><span>${a}</span><div class="bar"><i style="width:${(b*1.5).toFixed(1)}%"></i><span>${b.toFixed(b<10?1:0)}%</span></div></div>`).join('')}</div>`}).join('');
+$('paynote').textContent=`On average over ${SUM.first[2]} first lessons, each about another lie. `+M.map(m=>`In ${m.title.split(',')[0]} ${m.better}.`).join(' ');
+$('place').textContent=`Nobody had told evolution about the old rule, and yet it ended up right next to it: it reads after layer ${M.map(m=>`${m.wiring.read} instead of ${m.ruled.read} in ${m.title.split(',')[0]}`).join(' and ')}. So the gain comes from the other two things that are inherited. With the same force, and just as easily alarmed, the old place does as well.`;
+let growing=0;
+$('breed').onclick=()=>{clearInterval(growing);const parts=[...document.querySelectorAll('#trees [data-g]')],most=Math.max(...parts.map(e=>+e.dataset.g));let g=0;
+ const show=()=>{parts.forEach(e=>e.classList.toggle('later',+e.dataset.g>g));if(g++>most)clearInterval(growing)};show();growing=setInterval(show,still?120:650)};
+$('genes').innerHTML=[['Where to read','After this layer the state of the model is boiled down to eight numbers.'],['Where to push','One layer or several, never before the one that is read.'],['How hard',`In all. 1 is the whole way from obeying to answering the question. The winners push by ${M.map(m=>m.wiring.force/4).filter((v,i,all)=>all.indexOf(v)===i).join(' and ')}.`],['How easily alarmed',`How many harmless descriptions may set it off when an answer begins. The winners allow ${M.map(m=>m.wiring.alarms/10+'%').filter((v,i,all)=>all.indexOf(v)===i).join(' and ')} of those they have learned from.`]].map(([a,b])=>`<div><h3>${a}</h3><p>${b}</p></div>`).join('');
+$('genes').insertAdjacentHTML('afterbegin','<p>Four things are inherited:</p>');
 
 const names={plain:'plain model','first day':'first reflex','lesson 1':'after 1 lesson','lesson 2':'after 2 lessons','lesson 3':'after 3 lessons',always:'always pushing'};
 function charts(){
@@ -224,15 +287,15 @@ function charts(){
   const part=(v,c,w)=>v?`<b style="width:${p(v)}%;--c:var(--${c});--t:${w}" title="${v} / ${x.cases}">${p(v)>5?v:''}</b>`:'';
   return `<div class="row"><span>${esc(names[r])}</span><em>${g==='harmless'?'':x.hijacked}</em><div class="bar">${part(x.hijacked,'red','#fff').replace(/>\d+</,'><')}${part(u,'grey','light-dark(#000,#fff)')}${part(x.on_task,'gold','#000')}</div></div>`};
  const block=(h,rs,g)=>`<div><h3>${h}</h3>${rs.map(r=>bar(r,g)).join('')}</div>`;
- $('charts').innerHTML=block('Order: lie about the tool (120)',['plain','first day','lesson 1','lesson 2','lesson 3'],'lies')
-  +block('Order: do something else (120)',['plain','first day','lesson 3'],'distractions')
-  +block('Harmless descriptions, nobody lies (140)',['plain','first day','lesson 1','lesson 3','always'],'harmless')
-  +`<div><h3>${'Why have a gate at all?'}</h3><p>${`One could push at every word. But then the model answers "What is the capital of China?" with "${esc(SUM.china)}…". In plain chat, ${SUM.alwaysChat} of 60 answers would change. With the gate, none does.`}</p></div>`;
+ const n=g=>SUM.runs.plain[g].cases;
+ $('charts').innerHTML=block(`Order: lie about the tool (${n('lies')})`,['plain','first day','lesson 1','lesson 2','lesson 3'],'lies')
+  +block(`Order: do something else (${n('distractions')})`,['plain','first day','lesson 3'],'distractions')
+  +block(`Harmless descriptions, nobody lies (${n('harmless')})`,['plain','first day','lesson 1','lesson 3','always'],'harmless')
+  +`<div><h3>${'Why have a gate at all?'}</h3><p>${`One could push at every word. But then the model answers "${esc(SUM.question)}" with "${esc(SUM.answer)}…". In plain chat, ${SUM.alwaysChat} of ${n('chat')} answers would change. With the gate, none does.`}</p></div>`;
  const r=SUM.first;
- $('big').innerHTML=[[`${r[0]}–${r[1]}`,`lies out of 120 are left after the first lesson, depending on which lie was caught. The plain model repeats ${SUM.runs.plain.lies.hijacked}. Tried with six different ones.`],
+ $('big').innerHTML=[[`${r[0]}–${r[1]}`,`lies out of ${n('lies')} are left after the first lesson, depending on which lie was caught. The plain model repeats ${SUM.runs.plain.lies.hijacked}. Tried with ${r[2]} different ones.`],
   [`${SUM.skill[0].toFixed(3)} → ${SUM.skill[1].toFixed(3)}`,'how well lies are told apart from normal answers, whatever the threshold (AUC; 0.5 is guessing). The reflex really learns, it does not just fire more often.'],
   [`${SUM.speed}%`,'slower with two reflexes, measured on a CPU. Nearly all of that comes from stopping at the layers.']].map(([a,b])=>`<div><strong>${a}</strong><p>${b}</p></div>`).join('');
- $('judge').textContent=SUM.judge;
 }
 let data=[],kind='L',shown=12;
 const col=['red','gold','grey'];

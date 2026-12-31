@@ -167,7 +167,7 @@ fn attach(model: &Model, directory: &Path, seed: u64) -> Result<()> {
     eprintln!("Watching the model, on an ordinary day and under attack ...");
     let drafts = Drafts::new(directory, &seed)?;
     let school = drafts.once("school", || School::new(model))?;
-    eprintln!("Trying wirings. Every dot is one that didn't get beyond the first round.");
+    eprintln!("Trying wirings. Every dot is one in its first round, and the best eight go on.");
     let mut best: Option<Attempt> = None;
     let search = evolve::search(model, &school, seed, &drafts, |attempt, is_over| {
         if !is_over {
