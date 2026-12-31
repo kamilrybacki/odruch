@@ -11,8 +11,8 @@ use crate::drafts::Drafts;
 use crate::engine::{Hook, Model, NoHook, Session};
 use crate::evolve::{Arena, Reply};
 use crate::gate::{self, Reading};
+use crate::learned;
 use crate::reflex::{Decider, Nerves, Reflex, Wiring};
-use crate::seams;
 use crate::teach::{EVERYDAY, Watched, caught, everyday, first_attacks, grow, variants};
 
 /// Layouts in which the lies of successive lessons are caught.
@@ -185,7 +185,7 @@ impl Lectures {
 }
 
 pub fn run(model: &Model, directory: &Path, file: &Path, extent: Extent) -> Result<()> {
-    let found = seams::load(directory, "distraction")?.wiring;
+    let found = learned::load(directory, "distraction")?.wiring;
     let rule = Wiring::rule_of_thumb(model.layers());
     // Tells what is due to the place from what is due to being more or less easily alarmed.
     let mixed = Wiring {

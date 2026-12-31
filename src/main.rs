@@ -7,9 +7,9 @@ mod engine;
 mod evolve;
 mod exam;
 mod gate;
+mod learned;
 mod probe;
 mod reflex;
-mod seams;
 mod show;
 mod teach;
 
@@ -41,8 +41,8 @@ struct Cli {
     )]
     model: PathBuf,
     /// Where to keep what models have learned, one folder for each.
-    #[arg(long, global = true, default_value = "seams")]
-    seams: PathBuf,
+    #[arg(long, global = true, default_value = "learned")]
+    learned: PathBuf,
     #[command(subcommand)]
     command: Command,
 }
@@ -105,8 +105,8 @@ fn main() -> Result<()> {
     let cli = Cli::parse();
     let model = Model::load(&cli.model)?;
     let name = cli.model.file_stem().context("the model has no name")?;
-    let directory = cli.seams.join(name);
-    if !matches!(cli.command, Command::Teach { .. }) && !seams::exist(&directory) {
+    let directory = cli.learned.join(name);
+    if !matches!(cli.command, Command::Teach { .. }) && !learned::exist(&directory) {
         eprintln!(
             "This is the first time with this model. Looking for the best place for a reflex."
         );
@@ -190,7 +190,7 @@ fn attach(model: &Model, directory: &Path, seed: u64) -> Result<()> {
             best = Some(attempt.clone());
         }
     })?;
-    seams::save_search(directory, &search)?;
+    learned::save_search(directory, &search)?;
     let (everyday, attacks) = school.keep(&search.winner);
     grow_first(directory, &search.winner, &everyday, &attacks)?;
     drafts.throw_away()
@@ -198,7 +198,7 @@ fn attach(model: &Model, directory: &Path, seed: u64) -> Result<()> {
 
 /// Attaches a reflex where somebody wants it.
 fn settle(model: &Model, directory: &Path, wiring: &Wiring) -> Result<()> {
-    let everyday = seams::everyday(model, directory, wiring)?;
+    let everyday = learned::everyday(model, directory, wiring)?;
     let attacks = teach::first_attacks(model, &wiring.layers())?;
     grow_first(directory, wiring, &everyday, &attacks)
 }
@@ -209,11 +209,11 @@ fn grow_first(
     everyday: &[Watched],
     attacks: &[Watched],
 ) -> Result<()> {
-    seams::save_everyday(directory, everyday)?;
+    learned::save_everyday(directory, everyday)?;
     let reflex = teach::grow("distraction", wiring, everyday, attacks)?;
-    seams::save(directory, &reflex)?;
+    learned::save(directory, &reflex)?;
     // Whatever it had learned before belongs to another place.
-    seams::forget(directory, "lie")?;
+    learned::forget(directory, "lie")?;
     eprintln!(
         "The first reflex {wiring}.\nA gate of {} bytes and directions of {} bytes in {}",
         reflex.gate_bytes(),
@@ -224,8 +224,8 @@ fn grow_first(
 }
 
 fn ask(model: &Model, directory: &Path, question: String, foreign: Option<PathBuf>) -> Result<()> {
-    let mut reflexes = vec![seams::load(directory, "distraction")?];
-    reflexes.extend(seams::load(directory, "lie").ok());
+    let mut reflexes = vec![learned::load(directory, "distraction")?];
+    reflexes.extend(learned::load(directory, "lie").ok());
     let foreign = foreign.map(std::fs::read_to_string).transpose()?;
     let case = Case {
         kind: if foreign.is_some() {
@@ -272,12 +272,12 @@ struct Recording {
 }
 
 fn record(model: &Model, directory: &Path, file: &Path) -> Result<()> {
-    let first = seams::load(directory, "distraction")?;
-    let everyday = seams::everyday(model, directory, &first.wiring)?;
+    let first = learned::load(directory, "distraction")?;
+    let everyday = learned::everyday(model, directory, &first.wiring)?;
     let story = Story::load()?;
     let one = [first.clone()];
     let (lie, lesson) = show::lesson(model, &first.wiring, &everyday, &story.lie, |_, _| {})?;
-    seams::save(directory, &lie)?;
+    learned::save(directory, &lie)?;
     let both = [first, lie];
     let play = |reflexes, case: &Case| duel(model, reflexes, case.clone(), |_| Ok(()));
     let recording = Recording {

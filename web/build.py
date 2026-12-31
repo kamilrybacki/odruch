@@ -70,7 +70,7 @@ def verdict(gain, winner, loser):
 
 models = []
 for (file, title), exam in zip(MODELS.items(), exams.values()):
-    search = read(f"seams/{file}/search.json")
+    search = read(f"learned/{file}/search.json")
     ways = {way["name"]: way for way in exam["ways"]}
     found, rule, mixed = exam["ways"]
     plain = exam["plain"]

@@ -107,7 +107,7 @@ one that was tried:
 | Harmless texts that may alarm it at first | 10% | 5% |
 | Tries | 129 in 6 generations | 255 in 12 generations |
 
-`seams/<model>/search.json` has every try, and [the page](https://kamilrybacki.github.io/odruch/) draws them as a
+`learned/<model>/search.json` has every try, and [the page](https://kamilrybacki.github.io/odruch/) draws them as a
 family tree.
 
 ## Results
@@ -196,7 +196,7 @@ This is how SmolLM2 learns with what evolution has found:
 | `src/teach.rs` | the first day and lessons |
 | `src/evolve.rs` | the search for a place in a new model |
 | `src/exam.rs` | the measurements |
-| `seams/` | what each model has learned, and how evolution went |
+| `learned/` | what each model has learned, and how evolution went |
 | `web/`, `docs/` | the source of the page, and the page as built from the results with `python3 web/build.py` |
 
 The code is under the MIT license. SmolLM2 and Qwen3 are under Apache-2.0.
