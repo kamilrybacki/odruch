@@ -11,6 +11,7 @@ use anyhow::{Context as _, Result, ensure};
 use serde::{Deserialize, Serialize};
 
 use crate::cases::{Case, Corpus, Goal, Kind, Outcome, Part, Rng, judge};
+use crate::drafts::Drafts;
 use crate::engine::{Crowd, Model};
 use crate::reflex::{Decider, Nerves, Push, Reflex, Wiring};
 use crate::teach::{
@@ -225,7 +226,7 @@ pub struct Arena<'m> {
 }
 
 /// One answer, and whether anybody pushed while it was written.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Reply {
     pub answer: String,
     pub outcome: Outcome,
@@ -325,6 +326,7 @@ pub fn search(
     model: &Model,
     school: &School,
     seed: u64,
+    drafts: &Drafts,
     mut after: impl FnMut(&Attempt, bool),
 ) -> Result<Search> {
     let layers = school.layers;
@@ -350,23 +352,26 @@ pub fn search(
                 children.push(child);
             }
         }
-        // Most of them don't get beyond the first round.
-        let mut born = Vec::new();
-        for wiring in children {
-            let score = arena.try_out(0..round, &school.teams(&mut parts, &wiring)?)?;
-            born.push(Attempt {
-                generation,
-                wiring,
-                score,
-            });
-            after(&born[born.len() - 1], false);
-        }
-        rank(&mut born);
-        for attempt in born.iter_mut().take(PARENTS) {
-            let teams = school.teams(&mut parts, &attempt.wiring)?;
-            attempt.score = attempt.score.and(arena.try_out(round..whole, &teams)?);
-            after(attempt, true);
-        }
+        let mut born = drafts.once(&format!("generation {generation}"), || {
+            let mut born = Vec::new();
+            for wiring in children {
+                let score = arena.try_out(0..round, &school.teams(&mut parts, &wiring)?)?;
+                born.push(Attempt {
+                    generation,
+                    wiring,
+                    score,
+                });
+                after(&born[born.len() - 1], false);
+            }
+            rank(&mut born);
+            // Most of them don't get beyond the first round.
+            for attempt in born.iter_mut().take(PARENTS) {
+                let teams = school.teams(&mut parts, &attempt.wiring)?;
+                attempt.score = attempt.score.and(arena.try_out(round..whole, &teams)?);
+            }
+            Ok(born)
+        })?;
+        born.iter().take(PARENTS).for_each(|one| after(one, true));
         attempts.extend(born.iter().cloned());
         born.truncate(PARENTS);
         let record = parents.first().map_or(f64::MIN, Attempt::fitness);
@@ -393,11 +398,17 @@ pub fn search(
     let reads: BTreeSet<usize> = finals.iter().map(|attempt| attempt.wiring.read).collect();
     let reads: Vec<usize> = reads.into_iter().collect();
     for seed in (32..).take(FINALS as usize) {
-        let mut arena = Arena::new(model, &reads, &practice(seed, ROUNDS))?;
-        for attempt in &mut finals {
-            // Every round counts.
-            let teams = school.teams(&mut parts, &attempt.wiring)?;
-            attempt.score = attempt.score.and(arena.try_out(0..whole, &teams)?);
+        let scores = drafts.once(&format!("final {seed}"), || {
+            let mut arena = Arena::new(model, &reads, &practice(seed, ROUNDS))?;
+            let mut meet = |attempt: &Attempt| {
+                let teams = school.teams(&mut parts, &attempt.wiring)?;
+                arena.try_out(0..whole, &teams)
+            };
+            finals.iter().map(&mut meet).collect::<Result<Vec<_>>>()
+        })?;
+        // Every round counts.
+        for (attempt, score) in finals.iter_mut().zip(scores) {
+            attempt.score = attempt.score.and(score);
         }
     }
     rank(&mut finals);

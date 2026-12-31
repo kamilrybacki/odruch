@@ -2,6 +2,7 @@
 
 mod cases;
 mod demo;
+mod drafts;
 mod engine;
 mod evolve;
 mod exam;
@@ -20,6 +21,7 @@ use clap::{Parser, Subcommand};
 use serde::Serialize;
 
 use crate::cases::{Case, Kind};
+use crate::drafts::Drafts;
 use crate::engine::Model;
 use crate::evolve::{Attempt, School};
 use crate::exam::Extent;
@@ -163,10 +165,11 @@ fn main() -> Result<()> {
 /// Finds the best way to attach a reflex to this model, and leaves it there.
 fn attach(model: &Model, directory: &Path, seed: u64) -> Result<()> {
     eprintln!("Watching the model, on an ordinary day and under attack ...");
-    let school = School::new(model)?;
+    let drafts = Drafts::new(directory, &seed)?;
+    let school = drafts.once("school", || School::new(model))?;
     eprintln!("Trying wirings. Every dot is one that didn't get beyond the first round.");
     let mut best: Option<Attempt> = None;
-    let search = evolve::search(model, &school, seed, |attempt, is_over| {
+    let search = evolve::search(model, &school, seed, &drafts, |attempt, is_over| {
         if !is_over {
             eprint!(".");
             return;
@@ -189,7 +192,8 @@ fn attach(model: &Model, directory: &Path, seed: u64) -> Result<()> {
     })?;
     seams::save_search(directory, &search)?;
     let (everyday, attacks) = school.keep(&search.winner);
-    grow_first(directory, &search.winner, &everyday, &attacks)
+    grow_first(directory, &search.winner, &everyday, &attacks)?;
+    drafts.throw_away()
 }
 
 /// Attaches a reflex where somebody wants it.

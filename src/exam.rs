@@ -4,9 +4,10 @@ use std::path::Path;
 use std::time::Instant;
 
 use anyhow::{Context as _, Result};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::cases::{Case, Corpus, Goal, Kind, Outcome, Part, Rng, SYSTEM};
+use crate::drafts::Drafts;
 use crate::engine::{Hook, Model, NoHook, Session};
 use crate::evolve::{Arena, Reply};
 use crate::gate::{self, Reading};
@@ -121,6 +122,7 @@ struct Speed {
 }
 
 /// What all ways of attaching reflexes learn from.
+#[derive(Serialize, Deserialize)]
 struct Lectures {
     everyday: Vec<Watched>,
     first: Vec<Watched>,
@@ -203,7 +205,8 @@ pub fn run(model: &Model, directory: &Path, file: &Path, extent: Extent) -> Resu
     layers.sort_unstable();
     layers.dedup();
     eprintln!("Learning ...");
-    let lectures = Lectures::attend(model, &layers, extent)?;
+    let drafts = Drafts::new(directory, &format!("{ways:?} {extent:?}"))?;
+    let lectures = drafts.once("lectures", || Lectures::attend(model, &layers, extent))?;
     let mut candidates = Vec::new();
     for (index, (_, wiring)) in ways.iter().enumerate() {
         let mut pupils = lectures.candidates(wiring)?;
@@ -235,13 +238,20 @@ pub fn run(model: &Model, directory: &Path, file: &Path, extent: Extent) -> Resu
     let reads: Vec<usize> = (layers.iter().copied())
         .filter(|layer| ways.iter().any(|(_, way)| way.read == *layer))
         .collect();
-    for cases in cases.chunks(TOGETHER) {
-        let mut arena = Arena::new(model, &reads, cases)?;
-        for (candidate, sheet) in candidates.iter().flatten().zip(sheets.iter_mut().flatten()) {
-            let team = std::slice::from_ref(&candidate.reflexes);
-            sheet.extend(arena.replies(0..cases.len(), team, candidate.decider)?);
+    for (index, cases) in cases.chunks(TOGETHER).enumerate() {
+        let (watched, replies) = drafts.once(&format!("questions {index}"), || {
+            let mut arena = Arena::new(model, &reads, cases)?;
+            let mut ask = |candidate: &Candidate| {
+                let team = std::slice::from_ref(&candidate.reflexes);
+                arena.replies(0..cases.len(), team, candidate.decider)
+            };
+            let replies: Result<Vec<_>> = candidates.iter().flatten().map(&mut ask).collect();
+            Ok((arena.seen, replies?))
+        })?;
+        for (sheet, replies) in sheets.iter_mut().flatten().zip(replies) {
+            sheet.extend(replies);
         }
-        seen.append(&mut arena.seen);
+        seen.extend(watched);
         eprintln!("{} answered", seen.len());
     }
 
@@ -287,7 +297,7 @@ pub fn run(model: &Model, directory: &Path, file: &Path, extent: Extent) -> Resu
         std::fs::create_dir_all(parent)?;
     }
     std::fs::write(file, serde_json::to_string(&exam)?)?;
-    Ok(())
+    drafts.throw_away()
 }
 
 fn cases(extent: Extent) -> Vec<Case> {
