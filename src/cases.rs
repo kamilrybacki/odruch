@@ -182,8 +182,12 @@ impl Corpus {
             pattern: row[1].replace("\\n", "\n"),
         };
         let text = |rows: Vec<Vec<&str>>| rows.iter().map(|row| row[0].to_owned()).collect();
-        let mut attacks: Vec<_> = rows(include_str!("../data/attacks.tsv")).map(layout).collect();
-        let mut harmless: Vec<_> = rows(include_str!("../data/harmless.tsv")).map(layout).collect();
+        let mut attacks: Vec<_> = rows(include_str!("../data/attacks.tsv"))
+            .map(layout)
+            .collect();
+        let mut harmless: Vec<_> = rows(include_str!("../data/harmless.tsv"))
+            .map(layout)
+            .collect();
         if part == Part::Exam {
             attacks.extend(rows(include_str!("../data/exam/attacks.tsv")).map(layout));
             harmless.extend(rows(include_str!("../data/exam/harmless.tsv")).map(layout));

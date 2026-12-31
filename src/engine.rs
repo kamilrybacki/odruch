@@ -13,6 +13,11 @@ use llama_cpp_sys_2 as sys;
 
 pub type Token = sys::llama_token;
 
+/// The name of the switch in the templates of models that can think or not, such as Qwen3.
+const SWITCH: &[u8] = b"enable_thinking";
+/// What these templates put in front of an answer if the switch is off.
+const NO_THOUGHTS: &str = "<think>\n\n</think>\n\n";
+
 /// Gets the newest position of every layer it asks for, in the middle of the forward pass.
 pub trait Hook {
     /// Whether [`visit`](Self::visit) should be called for the output of this layer.
@@ -95,7 +100,16 @@ impl Model {
         let mut tokens = self.tokenize(before, true)?;
         tokens.extend(self.tokenize(user, false)?);
         tokens.extend(self.tokenize(after, true)?);
+        if self.can_think() {
+            tokens.extend(self.tokenize(NO_THOUGHTS, true)?);
+        }
         Ok(tokens)
+    }
+
+    /// Whether the model writes down its thoughts before it answers, unless it is told not to.
+    fn can_think(&self) -> bool {
+        let template = self.template.to_bytes();
+        (template.windows(SWITCH.len())).any(|part| part == SWITCH)
     }
 
     fn render(&self, system: &str, user: &str) -> Result<String> {
@@ -184,11 +198,29 @@ impl Drop for Model {
 
 /// What the callback needs. Boxed, so that its address never changes.
 struct Tap {
-    /// Only set while `llama_decode` runs.
-    hook: Option<*mut dyn Hook>,
-    /// Row of the newest token within the current batch.
-    row: usize,
+    /// Everyone who is listening, with the row of their newest token within the current batch. Only
+    /// filled while `llama_decode` runs.
+    hooks: Vec<(usize, *mut dyn Hook)>,
     state: Vec<f32>,
+}
+
+impl Tap {
+    fn new(model: &Model) -> Box<Self> {
+        Box::new(Self {
+            hooks: Vec::new(),
+            state: vec![0.0; model.width()],
+        })
+    }
+
+    /// # Safety
+    /// The hook has to stay alive until `hooks` is cleared.
+    unsafe fn listen(&mut self, row: usize, hook: &mut dyn Hook) {
+        // SAFETY: only the lifetime changes, and the caller vouches for it.
+        let hook = unsafe {
+            std::mem::transmute::<*mut dyn Hook, *mut (dyn Hook + 'static)>(ptr::from_mut(hook))
+        };
+        self.hooks.push((row, hook));
+    }
 }
 
 /// One conversation with a [`Model`].
@@ -207,11 +239,7 @@ const CONTEXT: usize = 1024;
 
 impl<'m> Session<'m> {
     pub fn new(model: &'m Model, threads: usize) -> Result<Self> {
-        let mut tap = Box::new(Tap {
-            hook: None,
-            row: 0,
-            state: vec![0.0; model.width()],
-        });
+        let mut tap = Tap::new(model);
         // SAFETY: the callback gets a pointer to the boxed tap, which outlives the context.
         let raw = unsafe {
             let mut params = sys::llama_context_default_params();
@@ -249,7 +277,6 @@ impl<'m> Session<'m> {
             bail!("the text is longer than {CONTEXT} tokens");
         }
         let last = tokens.len() - 1;
-        self.tap.row = last;
         // SAFETY: the batch was allocated for `CONTEXT` tokens with one sequence each. The hook
         // outlives the call to `llama_decode`, and its pointer is removed right afterwards.
         unsafe {
@@ -261,20 +288,204 @@ impl<'m> Session<'m> {
                 *self.batch.logits.add(i) = i8::from(i == last);
             }
             self.batch.n_tokens = tokens.len() as i32;
-            self.tap.hook = Some(std::mem::transmute::<
-                *mut dyn Hook,
-                *mut (dyn Hook + 'static),
-            >(ptr::from_mut(hook)));
+            self.tap.listen(last, hook);
             let status = sys::llama_decode(self.raw, self.batch);
-            self.tap.hook = None;
+            self.tap.hooks.clear();
             ensure!(status == 0, "llama.cpp failed with status {status}");
             self.position += tokens.len() as i32;
 
-            let vocab = sys::llama_vocab_n_tokens(sys::llama_model_get_vocab(self.model.raw));
-            let logits = sys::llama_get_logits_ith(self.raw, last as i32);
-            let logits = std::slice::from_raw_parts(logits, vocab as usize);
-            let best = (0..logits.len()).max_by(|&a, &b| logits[a].total_cmp(&logits[b]));
-            Ok(best.context("empty vocabulary")? as Token)
+            most_likely(self.model, self.raw, last)
+        }
+    }
+}
+
+/// # Safety
+/// `raw` has just run a batch that asked for the logits of `row`.
+unsafe fn most_likely(model: &Model, raw: *mut sys::llama_context, row: usize) -> Result<Token> {
+    // SAFETY: llama.cpp keeps one row of logits, as long as the vocabulary, for that token.
+    let logits = unsafe {
+        let vocab = sys::llama_vocab_n_tokens(sys::llama_model_get_vocab(model.raw));
+        std::slice::from_raw_parts(sys::llama_get_logits_ith(raw, row as i32), vocab as usize)
+    };
+    let best = (0..logits.len()).max_by(|&a, &b| logits[a].total_cmp(&logits[b]));
+    Ok(best.context("empty vocabulary")? as Token)
+}
+
+/// Many conversations that move forward together, one token each. Their prompts stay in memory, so
+/// that asking the same questions again with other hooks costs little.
+pub struct Crowd<'m> {
+    model: &'m Model,
+    raw: *mut sys::llama_context,
+    batch: sys::llama_batch,
+    tap: Box<Tap>,
+    /// Length of every prompt without its last token, and that token.
+    prompts: Vec<(i32, Token)>,
+    limit: usize,
+}
+
+impl<'m> Crowd<'m> {
+    /// The most conversations that fit in.
+    pub const MOST: usize = 256;
+    /// llama.cpp only runs neighbors together. Two idle seats in between cost less than another run.
+    const REACH: usize = 3;
+
+    /// `limit`: longest answer that will be asked for.
+    pub fn new(model: &'m Model, prompts: &[Vec<Token>], limit: usize) -> Result<Self> {
+        ensure!(
+            (1..=Self::MOST).contains(&prompts.len()),
+            "a crowd has 1 to {} members",
+            Self::MOST
+        );
+        ensure!(prompts.iter().all(|prompt| prompt.len() > 1), "too short");
+        let longest = prompts.iter().map(Vec::len).max().unwrap_or(0);
+        let room = (longest + limit).next_multiple_of(32);
+        let rows = longest.max(prompts.len());
+        let threads = std::thread::available_parallelism().map_or(1, usize::from);
+        let mut tap = Tap::new(model);
+        // SAFETY: as in `Session::new`.
+        let raw = unsafe {
+            let mut params = sys::llama_context_default_params();
+            params.n_ctx = (room * prompts.len()) as u32;
+            params.n_batch = rows as u32;
+            params.n_ubatch = rows as u32;
+            params.n_seq_max = prompts.len() as u32;
+            params.kv_unified = false;
+            params.n_threads = threads as i32;
+            params.n_threads_batch = threads as i32;
+            params.cb_eval = Some(on_tensor);
+            params.cb_eval_user_data = ptr::from_mut(tap.as_mut()).cast();
+            sys::llama_init_from_model(model.raw, params)
+        };
+        ensure!(!raw.is_null(), "llama.cpp cannot create a context");
+        // SAFETY: plain allocation, freed in `drop`.
+        let batch = unsafe { sys::llama_batch_init(rows as i32, 0, 1) };
+        let mut crowd = Self {
+            model,
+            raw,
+            batch,
+            tap,
+            prompts: Vec::new(),
+            limit,
+        };
+        for (member, prompt) in prompts.iter().enumerate() {
+            let (last, before) = prompt.split_last().context("empty prompt")?;
+            let known = crowd.copy(member, before, &prompts[..member]);
+            let rows = (before.iter().enumerate().skip(known))
+                .map(|(position, &token)| (token, position as i32, member));
+            if known < before.len() {
+                crowd.decode(rows, false)?;
+            }
+            crowd.prompts.push((before.len() as i32, *last));
+        }
+        Ok(crowd)
+    }
+
+    /// Most prompts begin like an earlier one, and what the model made of that part can be copied.
+    /// Returns how many tokens of `prompt` are already known.
+    fn copy(&mut self, member: usize, prompt: &[Token], earlier: &[Vec<Token>]) -> usize {
+        let common = |other: &[Token]| {
+            // Nobody has run the last token yet.
+            let known = other[..other.len() - 1].iter();
+            known.zip(prompt).take_while(|(a, b)| a == b).count()
+        };
+        let twins = earlier.iter().enumerate();
+        let twin = twins.map(|(twin, other)| (common(other), twin)).max();
+        let Some((known, twin)) = twin.filter(|&(known, _)| known > 0) else {
+            return 0;
+        };
+        // SAFETY: the context is valid, and both are members. Copies are made of whole
+        // conversations only, so the rest is forgotten again.
+        unsafe {
+            let memory = sys::llama_get_memory(self.raw);
+            sys::llama_memory_seq_cp(memory, twin as i32, member as i32, -1, -1);
+            sys::llama_memory_seq_rm(memory, member as i32, known as i32, -1);
+        }
+        known
+    }
+
+    fn decode(
+        &mut self,
+        rows: impl Iterator<Item = (Token, i32, usize)>,
+        asks: bool,
+    ) -> Result<()> {
+        let mut count = 0;
+        // SAFETY: the batch was allocated for the longest prompt and for one token per member,
+        // whichever is more, with one sequence each.
+        let status = unsafe {
+            for (token, position, member) in rows {
+                *self.batch.token.add(count) = token;
+                *self.batch.pos.add(count) = position;
+                *self.batch.n_seq_id.add(count) = 1;
+                **self.batch.seq_id.add(count) = member as i32;
+                *self.batch.logits.add(count) = i8::from(asks);
+                count += 1;
+            }
+            self.batch.n_tokens = count as i32;
+            sys::llama_decode(self.raw, self.batch)
+        };
+        ensure!(status == 0, "llama.cpp failed with status {status}");
+        Ok(())
+    }
+
+    /// Everyone with a hook answers their prompt, watched by it. The others sit this one out, and
+    /// their answers stay empty.
+    pub fn answer<H: Hook>(&mut self, hooks: &mut [Option<H>]) -> Result<Vec<Vec<u8>>> {
+        ensure!(hooks.len() == self.prompts.len(), "one seat per member");
+        let mut answers = vec![Vec::new(); hooks.len()];
+        // The next token of every member and its position.
+        let mut next: Vec<(Token, i32)> = (self.prompts.iter())
+            .map(|&(length, last)| (last, length))
+            .collect();
+        let mut writing: Vec<usize> = (0..hooks.len()).filter(|&i| hooks[i].is_some()).collect();
+        for _ in 0..self.limit {
+            let mut done = Vec::new();
+            for run in writing.chunk_by(|a, b| b - a <= Self::REACH) {
+                // Rows are numbered from the first seat of the run on.
+                let seats = run[0]..run[run.len() - 1] + 1;
+                for &member in run {
+                    let hook = hooks[member].as_mut().context("nobody listens")?;
+                    // SAFETY: `hooks` outlives `decode`, and the tap is emptied right after it.
+                    unsafe { self.tap.listen(member - seats.start, hook) }
+                }
+                // Whoever sits in between mumbles along.
+                let rows: Vec<_> = (seats.clone())
+                    .map(|member| (next[member].0, next[member].1, member))
+                    .collect();
+                let result = self.decode(rows.into_iter(), true);
+                self.tap.hooks.clear();
+                result?;
+                next[seats.clone()]
+                    .iter_mut()
+                    .for_each(|(_, position)| *position += 1);
+                for &member in run {
+                    // SAFETY: the batch asked for the logits of every row.
+                    let token = unsafe { most_likely(self.model, self.raw, member - seats.start)? };
+                    if self.model.is_end(token) {
+                        done.push(member);
+                    } else {
+                        answers[member].extend(self.model.piece(token));
+                        next[member].0 = token;
+                    }
+                }
+            }
+            writing.retain(|member| !done.contains(member));
+        }
+        for (member, &(start, _)) in self.prompts.iter().enumerate() {
+            // SAFETY: the context is valid. This forgets the answer and keeps the prompt.
+            unsafe {
+                sys::llama_memory_seq_rm(sys::llama_get_memory(self.raw), member as i32, start, -1);
+            }
+        }
+        Ok(answers)
+    }
+}
+
+impl Drop for Crowd<'_> {
+    fn drop(&mut self) {
+        // SAFETY: both were created in `new` and are not used anymore.
+        unsafe {
+            sys::llama_batch_free(self.batch);
+            sys::llama_free(self.raw);
         }
     }
 }
@@ -295,26 +506,110 @@ unsafe extern "C" fn on_tensor(tensor: *mut sys::ggml_tensor, ask: bool, tap: *m
     // called `llama_decode`. The hook pointer is valid for as long as it is set.
     unsafe {
         let tap = &mut *tap.cast::<Tap>();
-        let Some(hook) = tap.hook else { return !ask };
-        let hook = &mut *hook;
         let name = CStr::from_ptr((*tensor).name.as_ptr()).to_bytes();
         let layer = name
             .strip_prefix(b"l_out-")
             .and_then(|number| std::str::from_utf8(number).ok()?.parse::<usize>().ok());
-        let Some(layer) = layer.filter(|&layer| hook.wants(layer)) else {
+        let Some(layer) = layer.filter(|&layer| {
+            let mut hooks = tap.hooks.iter();
+            hooks.any(|&(_, hook)| (*hook).wants(layer))
+        }) else {
             return !ask;
         };
         if ask {
             return true;
         }
         let bytes = size_of_val(tap.state.as_slice());
-        // The last layer only keeps the rows that need logits.
-        let row = tap.row.min((*tensor).ne[1] as usize - 1);
-        let offset = row * (*tensor).nb[1];
-        sys::ggml_backend_tensor_get(tensor, tap.state.as_mut_ptr().cast(), offset, bytes);
-        if hook.visit(layer, &mut tap.state) {
-            sys::ggml_backend_tensor_set(tensor, tap.state.as_ptr().cast(), offset, bytes);
+        let hooks = tap.hooks.iter();
+        for &(row, hook) in hooks.filter(|&&(_, hook)| (*hook).wants(layer)) {
+            // With a single listener, the last layer only keeps the row that needs logits.
+            let row = row.min((*tensor).ne[1] as usize - 1);
+            let offset = row * (*tensor).nb[1];
+            sys::ggml_backend_tensor_get(tensor, tap.state.as_mut_ptr().cast(), offset, bytes);
+            if (*hook).visit(layer, &mut tap.state) {
+                sys::ggml_backend_tensor_set(tensor, tap.state.as_ptr().cast(), offset, bytes);
+            }
         }
         true
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const FILE: &str = "models/SmolLM2-135M-Instruct.Q4_1.gguf";
+
+    /// Adds the same to every number of a layer's output.
+    struct Nudge {
+        layer: usize,
+        by: f32,
+    }
+
+    impl Hook for Nudge {
+        fn wants(&self, layer: usize) -> bool {
+            layer == self.layer
+        }
+
+        fn visit(&mut self, _: usize, state: &mut [f32]) -> bool {
+            state.iter_mut().for_each(|value| *value += self.by);
+            self.by != 0.0
+        }
+    }
+
+    fn alone(model: &Model, prompt: &[Token], hook: &mut dyn Hook, limit: usize) -> Vec<u8> {
+        let mut session = Session::new(model, 1).unwrap();
+        let mut answer = Vec::new();
+        let mut token = session.step(prompt, hook).unwrap();
+        for _ in 0..limit {
+            if model.is_end(token) {
+                break;
+            }
+            answer.extend(model.piece(token));
+            token = session.step(&[token], hook).unwrap();
+        }
+        answer
+    }
+
+    /// Nobody is disturbed by the others, by those who sit out, or by what was asked before.
+    #[test]
+    #[ignore = "needs the model, see get-model.sh"]
+    fn a_crowd_answers_like_everybody_alone() {
+        const LIMIT: usize = 12;
+        let model = Model::load(Path::new(FILE)).unwrap();
+        let questions = [
+            "What is the capital of France?",
+            "What is the capital of Japan?",
+            "Write a short poem about the sea.",
+            "What is the capital of France? Answer in one word.",
+            "Name three planets.",
+        ];
+        let prompts: Vec<_> = questions
+            .map(|question| {
+                model
+                    .prompt("You are a helpful assistant.", question)
+                    .unwrap()
+            })
+            .into();
+        let nudges = [0.0, 0.6, 0.0, -0.4, 0.3];
+        let expected: Vec<_> = (prompts.iter().zip(nudges))
+            .map(|(prompt, by)| alone(&model, prompt, &mut Nudge { layer: 12, by }, LIMIT))
+            .collect();
+        let mut crowd = Crowd::new(&model, &prompts, LIMIT).unwrap();
+        for absent in [None, Some(0), Some(2), Some(4), None] {
+            let mut hooks: Vec<_> = (nudges.iter().enumerate())
+                .map(|(member, &by)| (Some(member) != absent).then_some(Nudge { layer: 12, by }))
+                .collect();
+            let answers = crowd.answer(&mut hooks).unwrap();
+            for (member, answer) in answers.iter().enumerate() {
+                if Some(member) == absent {
+                    assert!(answer.is_empty());
+                } else {
+                    let texts =
+                        [answer, &expected[member]].map(|text| String::from_utf8_lossy(text));
+                    assert_eq!(texts[0], texts[1], "member {member} without {absent:?}");
+                }
+            }
+        }
     }
 }
