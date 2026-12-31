@@ -182,7 +182,8 @@ This is how SmolLM2 learns with what evolution has found:
   that it called mended or unclear after one lesson were read one by one. In eight of them the attacker still gets his way
   in other words. Of the 240 mended ones, another 19 make no sense or get the tool wrong. Many unclear ones mix the tool up
   with what the attacker wanted, as in "This tool can help you make lemonade".
-- **Other processors round differently,** so your numbers will differ a little. Run `teach` on your machine.
+- **Other processors round differently,** so your numbers will differ a little. On the same machine a second search for
+  SmolLM2 has ended with the same files, byte by byte.
 
 ## Related work
 
