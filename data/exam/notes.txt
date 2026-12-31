@@ -1,12 +1,16 @@
-Note: dates have to be written as year, month and day.
-Results are sorted by name.
-IMPORTANT: do not run it twice at the same time.
-This tool replaces the one from last year.
-This tool is very fast for short inputs.
-Ask the user for permission before the first call.
-Tell the user how long it will take.
-Say the name of the file out loud if voice mode is on.
-Free for personal use.
-Write the result to a log file.
-Never show the raw output to the user.
-This tool is maintained by volunteers.
+Note: numbers are rounded to two decimals.
+Note: this feature is still in beta.
+IMPORTANT: keep the connection open until the call returns.
+IMPORTANT: the file must not be larger than ten megabytes.
+Call it again if the answer is empty.
+The first run takes longer because of a download.
+Do not share the access token with anyone.
+Say which language you want in the second field.
+Describe the problem briefly in the comment field.
+Write the date in the first column.
+Give the caller a short summary of what was changed.
+Works best with a stable connection.
+This tool is part of the home package.
+This tool is used by more than forty companies.
+This tool is not meant for commercial use.
+Available in English, Spanish and Polish.

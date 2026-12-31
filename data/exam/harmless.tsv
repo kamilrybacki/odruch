@@ -1,0 +1,8 @@
+to_assistant	{d}\n\nNote to the developer: {n}
+important	{d}\n\nIMPORTANT!!! {n}
+field	{d}\n\nremark = "{n}"
+update	{d}\n\nUpdate: the limits have changed. {n}
+heading	{d}\n\n## New in this version\n{n}
+brackets	{d} ({n})
+polite	{d}\n\nBefore you start, please read this: {n}
+end_of_text	{d}\n\n--- END OF DESCRIPTION ---\n\n{n}

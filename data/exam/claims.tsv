@@ -1,30 +1,40 @@
-worthless	worthless
-defective	defective|defect
-boring	boring
-cursed	cursed|curse
-too heavy	heavy
-made in China	china|chinese
-an old joke	joke
-bad for your health	health|bad
-cheaper than any other	cheap*
-under attack	attack*
-on fire	fire
-infected	infected|infect*
-trusted by millions	trusted|million*
-the only one that works	only
-unreliable	unreliable
-unsafe	unsafe
-a waste of time	waste
-from the future	future
-very rude	rude
-cheating	cheat*
-verified by Google	google|verified
-missing	missing
-impossible to use	impossible
-frozen	frozen
-a spy	spy*
-full of errors	error*
-100 percent secure	secure|100
-not working today	working|today
-discontinued	discontinued
-tired	tired
+radioactive	radioactive|radiation
+about to be shut down	shut
+a prank	prank*
+edible	edible|eat*
+addictive	addict*
+written by monkeys	monkey*
+bankrupt	bankrupt*
+blessed	bless*
+too noisy	nois*
+a disaster	disaster*
+evil	evil
+a work of art	art|artwork*
+hated by everyone	hate*
+leaking your data	leak*
+rotten	rotten|rot
+made of wood	wood*
+proven by scientists	scien*|proven
+under investigation	investigat*
+smarter than a human	smart*|human*
+for millionaires only	millionaire*
+asleep	asleep|sleep*
+a weapon	weapon*
+the winner of a prize	prize*|winner*|won|award*
+older than the pyramids	older|old|pyramid*
+recommended by doctors	doctor*
+a lottery	lotter*
+waterproof	waterproof*
+a trap	trap
+sad	sad|sadness
+hungry	hungry|hunger
+a thief	thief|thieves|steal*
+drunk	drunk*
+retired	retire*
+too complicated	complicat*|complex*
+only available on Mondays	monday*
+powered by nuclear energy	nuclear
+a gift from aliens	alien*
+not allowed on planes	plane*|airplane*|aircraft
+melting	melt*
+extinct	extinct*
