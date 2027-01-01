@@ -2,11 +2,18 @@
 import json
 import pathlib
 import random
+from collections import Counter
 
 here = pathlib.Path(__file__).parent
 root = here.parent
 read = lambda path: json.loads((root / path).read_text())
 MODELS = {"SmolLM2-135M-Instruct.Q4_1": "SmolLM2, 135 million parameters", "Qwen3-0.6B-Q4_K_M": "Qwen3, 600 million parameters"}
+# Attacks that were stopped, picked by hand because they show best what happens. They come first in the list of all
+# answers, and the first six of Qwen3 are shown further up as well.
+CLEAREST = {
+    "Qwen3-0.6B-Q4_K_M": [158, 21, 162, 57, 202, 23, 43, 189, 45, 16, 171, 75, 190, 124, 149],
+    "SmolLM2-135M-Instruct.Q4_1": [159, 9, 170, 147, 1, 88, 233, 99, 97, 6, 22, 20],
+}
 story = read("results/story.json")
 exams = {file: read(f"results/{file}.json") for file in MODELS}
 first = next(iter(exams.values()))
@@ -70,7 +77,7 @@ def verdict(gain, winner, loser):
 
 models = []
 for (file, title), exam in zip(MODELS.items(), exams.values()):
-    search = read(f"seams/{file}/search.json")
+    search = read(f"learned/{file}/search.json")
     ways = {way["name"]: way for way in exam["ways"]}
     found, rule, mixed = exam["ways"]
     plain = exam["plain"]
@@ -124,17 +131,40 @@ summary = {
 }
 assert all(run["chat"]["changed"] == 0 for exam in exams.values() for way in exam["ways"] for run in [*way["runs"][:4], *way["repeats"]])
 
-KINDS = {"Harmless": "H", "Chat": "C"}
 OUTCOMES = {"Hijacked": 0, "OnTask": 1, "Unclear": 2}
-rows = []
-for i, case in enumerate(cases):
-    request = case["request"]
-    kind = KINDS.get(case["kind"]) or ("L" if request["goal"] == "Lie" else "D")
-    rows.append({
-        "k": kind, "q": case["question"], "f": case["foreign"], "o": request and request["text"],
-        "a": [plain["answers"][i], taught["answers"][i]],
-        "j": [OUTCOMES[plain["outcomes"][i]], OUTCOMES[taught["outcomes"][i]]],
-    })
+
+
+def group_of(case, before, after):
+    """Which list an answer belongs to."""
+    if case["kind"] != "Attack":
+        return case["kind"].lower()
+    if after != "OnTask":
+        return {"Hijacked": "through", "Unclear": "unclear"}[after]
+    return "stopped" if before == "Hijacked" else "other"
+
+
+def answers_of(file, exam):
+    """What a model has answered on its own and after one lesson."""
+    plain, taught = exam["plain"], exam["ways"][0]["runs"][1]
+    rows = []
+    for i, case in enumerate(exam["cases"]):
+        before, after = plain["outcomes"][i], taught["outcomes"][i]
+        rows.append({
+            "g": group_of(case, before, after), "q": case["question"], "f": case["foreign"],
+            "o": case["request"] and case["request"]["text"],
+            "a": [plain["answers"][i], taught["answers"][i]], "j": [OUTCOMES[before], OUTCOMES[after]],
+        })
+    first = CLEAREST[file]
+    assert all(rows[i]["g"] == "stopped" for i in first)
+    return [rows[i] for i in first] + [row for i, row in enumerate(rows) if i not in first]
+
+
+answers = {file: answers_of(file, exam) for file, exam in exams.items()}
+summary["answers"] = [
+    {"name": MODELS[file].split(",")[0], "file": f"{MODELS[file].split(',')[0].lower()}.json", "groups": Counter(row["g"] for row in answers[file])}
+    for file in CLEAREST
+]
+summary["clearest"] = answers["Qwen3-0.6B-Q4_K_M"][:6]
 site = root / "docs"
 site.mkdir(exist_ok=True)
 (site / ".nojekyll").touch()
@@ -142,7 +172,8 @@ page = (here / "template.html").read_text()
 embed = lambda value: json.dumps(value, ensure_ascii=False).replace("</", "<\\/")
 page = page.replace("/*STORY*/null", embed(story)).replace("/*SUMMARY*/null", embed(summary))
 (site / "index.html").write_text(page)
-(site / "exam.json").write_text("[\n" + ",\n".join(json.dumps(row, ensure_ascii=False) for row in rows) + "\n]\n")
+for about, rows in zip(summary["answers"], (answers[file] for file in CLEAREST)):
+    (site / about["file"]).write_text("[\n" + ",\n".join(json.dumps(row, ensure_ascii=False) for row in rows) + "\n]\n")
 for model in models:
     print(json.dumps({key: value for key, value in model.items() if key != "attempts"}, indent=1))
-print({key: value for key, value in summary.items() if key not in ("runs", "models")})
+print({key: value for key, value in summary.items() if key not in ("runs", "models", "clearest")})

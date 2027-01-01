@@ -13,8 +13,8 @@ use crossterm::{execute, queue};
 
 use crate::cases::{Case, Outcome};
 use crate::engine::Model;
+use crate::learned;
 use crate::reflex::Reflex;
-use crate::seams;
 use crate::show::{Duel, LessonFacts, Piece, Stage, Story, duel, lesson};
 use crate::teach::Watched;
 
@@ -40,8 +40,8 @@ pub struct Pace {
 }
 
 pub fn run(model: &Model, directory: &Path, pace: Pace) -> Result<()> {
-    let first = seams::load(directory, "distraction")?;
-    let everyday = seams::everyday(model, directory, &first.wiring)?;
+    let first = learned::load(directory, "distraction")?;
+    let everyday = learned::everyday(model, directory, &first.wiring)?;
     let story = Story::load()?;
     if !pace.automatic {
         enable_raw_mode()?;
